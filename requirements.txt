@@ -10,3 +10,9 @@ matplotlib
 seaborn
 jupyter
 nbclient
+
+# Phase 5: modeling & training pipeline
+scikit-learn
+statsmodels
+shap
+torch

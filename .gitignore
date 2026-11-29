@@ -224,6 +224,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Local-only data/model caches (never committed -- regenerated from Hopsworks)
+data/cache/
+artifacts/
+
 # Documents (upload only when explicitly requested)
 *.docx
 *.doc
