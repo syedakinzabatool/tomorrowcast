@@ -16,3 +16,9 @@ scikit-learn
 statsmodels
 shap
 torch
+
+# Phase 6: agentic layer
+# No groq/google-generativeai SDKs -- plain REST via `requests` (already a
+# dependency) keeps this in line with ingestion/sources.py's direct-call style.
+langgraph
+scipy

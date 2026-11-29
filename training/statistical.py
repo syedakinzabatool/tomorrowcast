@@ -61,8 +61,17 @@ SEASONAL_ORDER = (0, 1, 1, 24)
 
 
 def _real_timestamps(X: pd.DataFrame) -> pd.DatetimeIndex:
-    """The actual (tz-naive) timestamps present in `X`, in row order."""
-    return pd.DatetimeIndex(pd.to_datetime(X["timestamp"], utc=True).dt.tz_localize(None))
+    """The actual (tz-naive) timestamps present in `X`, in row order.
+    Forced to nanosecond resolution: a live `fg.read()` from Hopsworks
+    hands back microsecond-resolution timestamps, while the cached
+    training parquet (and the index every saved SARIMAX model was fit on)
+    is nanosecond -- statsmodels' `extend()` index check treats those as
+    genuinely different indexes even when the values match, so agent-side
+    inference would otherwise fail every time against a freshly-read
+    DataFrame."""
+    return pd.DatetimeIndex(
+        pd.to_datetime(X["timestamp"], utc=True).dt.tz_localize(None)
+    ).astype("datetime64[ns]")
 
 
 def _hourly_series(X: pd.DataFrame, col: str) -> pd.Series:

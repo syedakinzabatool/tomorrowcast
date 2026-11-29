@@ -1,0 +1,108 @@
+"""Phase 6: wires the 4 agents into one LangGraph graph.
+
+State model: every run is a fresh process (a GitHub Actions job), so
+"shared state between runs" means state is reloaded from Hopsworks at the
+start of a run (Forecast Agent reads the feature group; Drift Agent reads
+the Forecast Ledger and drift_log) and written back at the end (each
+agent's log). There is no LangGraph checkpointer persisting state *across*
+runs -- only this one run's state flows between nodes in memory, via the
+plain StateGraph below.
+
+Graph shape: forecast -> alert -> drift -> (conditional) weather_report.
+The Weather Report Agent only runs if this run forced it (the daily
+workflow's "forced Weather Report run") or the Alert Agent produced a
+genuinely new alert this run (per the brief: "invoked once/day and
+immediately after any new alert") -- otherwise the run ends after drift,
+since re-generating a report every single hour would be noise.
+
+Run as a script: `.venv/Scripts/python.exe -m agents.graph` (hourly-style
+run, i.e. force_report=False -- weather_report only runs if an alert fired).
+"""
+from __future__ import annotations
+
+from typing import TypedDict
+
+import pandas as pd
+from langgraph.graph import END, StateGraph
+
+from agents import alert, drift, forecast, weather_report
+
+
+class AgentState(TypedDict, total=False):
+    history: pd.DataFrame
+    timestamp: pd.Timestamp
+    target_timestamp: pd.Timestamp
+    forecasts: dict
+    triggered: list
+    alerts: dict
+    new_alert: bool
+    force_report: bool
+    report: str
+    drift_triggered: list
+    drift_dispatched: bool
+
+
+def _forecast_node(state: AgentState) -> dict:
+    result = forecast.run(state.get("history"))
+    return {
+        "history": result["history"],
+        "timestamp": result["timestamp"],
+        "target_timestamp": result["target_timestamp"],
+        "forecasts": result["forecasts"],
+    }
+
+
+def _alert_node(state: AgentState) -> dict:
+    result = alert.run(state["forecasts"], state["timestamp"], state["target_timestamp"])
+    return {"triggered": result["triggered"], "alerts": result["alerts"], "new_alert": result["new_alert"]}
+
+
+def _drift_node(state: AgentState) -> dict:
+    result = drift.run(state["history"])
+    return {"drift_triggered": result["triggered"], "drift_dispatched": result["dispatched"]}
+
+
+def _weather_report_node(state: AgentState) -> dict:
+    result = weather_report.run(state["forecasts"], state["target_timestamp"], state.get("alerts"))
+    return {"report": result["report"]}
+
+
+def _route_after_drift(state: AgentState) -> str:
+    if state.get("force_report") or state.get("new_alert"):
+        return "weather_report"
+    return "end"
+
+
+def build_graph():
+    graph = StateGraph(AgentState)
+    graph.add_node("forecast", _forecast_node)
+    graph.add_node("alert", _alert_node)
+    graph.add_node("drift", _drift_node)
+    graph.add_node("weather_report", _weather_report_node)
+
+    graph.set_entry_point("forecast")
+    graph.add_edge("forecast", "alert")
+    graph.add_edge("alert", "drift")
+    graph.add_conditional_edges("drift", _route_after_drift, {"weather_report": "weather_report", "end": END})
+    graph.add_edge("weather_report", END)
+    return graph.compile()
+
+
+def run(force_report: bool = False) -> AgentState:
+    app = build_graph()
+    return app.invoke({"force_report": force_report})
+
+
+if __name__ == "__main__":
+    import sys
+
+    # Phase 7's daily workflow calls this with --force-report (after
+    # training) so the Weather Report Agent runs regardless of whether an
+    # alert fired this run; the hourly workflow calls it with no args.
+    force_report = "--force-report" in sys.argv
+
+    final_state = run(force_report=force_report)
+    print("\n=== Run summary ===")
+    print(f"new_alert={final_state.get('new_alert')}  "
+          f"drift_triggered={final_state.get('drift_triggered')}  "
+          f"report_produced={'report' in final_state}")
