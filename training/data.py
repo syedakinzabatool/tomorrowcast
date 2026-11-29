@@ -8,6 +8,7 @@ leak future information into training for a time series.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -21,15 +22,34 @@ FEATURE_VIEW_VERSION = 1
 # Hopsworks' free-tier Query Service is slow (~2.5 min/call) and we don't
 # want three separate model-family scripts each re-querying it. Fetch once,
 # cache locally; every later call reads the cache until someone deletes it
-# (e.g. after a real data refresh).
+# (e.g. after a real data refresh) -- or until the rolling boundaries below
+# have moved on, which invalidates it automatically (see _load_from_cache).
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "cache"
 _SPLITS = ["X_train", "y_train", "X_val", "y_val", "X_test", "y_test"]
 
-# Train on the older ~19 months, validate on 3, test on the most recent ~3.
-# Boundaries line up exactly (one split's end == the next split's start) so
-# no hour is silently dropped or duplicated between splits.
-TRAIN_END = "2026-06-01"
-VALIDATION_END = "2026-09-01"
+# Rolling, not frozen: test = the most recent TEST_WINDOW_DAYS, val = the
+# VAL_WINDOW_DAYS before that, train = everything older. Phase 5's original
+# split used fixed calendar dates (train < 2026-06-01 <= val < 2026-09-01
+# <= test) -- correct for a one-off evaluation, but Phase 7's daily
+# retraining would otherwise refit the same 3 families on the exact same
+# historical window forever, never learning from new months of data, since
+# only the open-ended test split grew. Computing both boundaries fresh each
+# call from "today" means train quietly absorbs yesterday's val/test data
+# as the window slides forward, while keeping roughly Phase 5's own
+# validated ~90/~90-day val/test proportions.
+VAL_WINDOW_DAYS = 90
+TEST_WINDOW_DAYS = 90
+
+
+def _compute_boundaries() -> tuple[str, str]:
+    """(train_end, validation_end) as "YYYY-MM-DD" strings, floored to a
+    whole day so every call within the same calendar day -- e.g. the daily
+    workflow's statistical -> classical -> deep -> promote sequence --
+    computes the identical boundary, even minutes apart."""
+    today = pd.Timestamp.utcnow().tz_localize(None).floor("D")
+    test_start = today - pd.Timedelta(days=TEST_WINDOW_DAYS)
+    val_start = test_start - pd.Timedelta(days=VAL_WINDOW_DAYS)
+    return val_start.strftime("%Y-%m-%d"), test_start.strftime("%Y-%m-%d")
 
 
 def _split_X_y(X: pd.DataFrame, y: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -44,21 +64,27 @@ def _split_X_y(X: pd.DataFrame, y: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
     return X_clean, y_clean
 
 
-def _load_from_cache() -> dict[str, pd.DataFrame] | None:
-    if not all((CACHE_DIR / f"{name}.parquet").exists() for name in _SPLITS):
+def _load_from_cache(boundaries: tuple[str, str]) -> dict[str, pd.DataFrame] | None:
+    meta_path = CACHE_DIR / "boundaries.json"
+    if not meta_path.exists() or not all((CACHE_DIR / f"{name}.parquet").exists() for name in _SPLITS):
         return None
+    if tuple(json.loads(meta_path.read_text())) != boundaries:
+        return None  # rolling window has moved on since this cache was written
     return {name: pd.read_parquet(CACHE_DIR / f"{name}.parquet") for name in _SPLITS}
 
 
-def _write_cache(data: dict[str, pd.DataFrame]) -> None:
+def _write_cache(data: dict[str, pd.DataFrame], boundaries: tuple[str, str]) -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     for name in _SPLITS:
         data[name].to_parquet(CACHE_DIR / f"{name}.parquet")
+    (CACHE_DIR / "boundaries.json").write_text(json.dumps(list(boundaries)))
 
 
 def load_train_val_test(use_cache: bool = True) -> dict[str, pd.DataFrame]:
+    train_end, validation_end = _compute_boundaries()
+
     if use_cache:
-        cached = _load_from_cache()
+        cached = _load_from_cache((train_end, validation_end))
         if cached is not None:
             return cached
 
@@ -67,13 +93,13 @@ def load_train_val_test(use_cache: bool = True) -> dict[str, pd.DataFrame]:
 
     X_train, X_val, X_test, y_train, y_val, y_test = fv.train_validation_test_split(
         train_start="",
-        train_end=TRAIN_END,
-        validation_start=TRAIN_END,
-        validation_end=VALIDATION_END,
-        test_start=VALIDATION_END,
+        train_end=train_end,
+        validation_start=train_end,
+        validation_end=validation_end,
+        test_start=validation_end,
         test_end="",
         event_time=True,
-        description="Phase 5 time-based split: train < 2026-06-01 <= val < 2026-09-01 <= test",
+        description=f"Rolling time-based split (recomputed daily): train < {train_end} <= val < {validation_end} <= test",
     )
 
     X_train, y_train = _split_X_y(X_train, y_train)
@@ -85,7 +111,7 @@ def load_train_val_test(use_cache: bool = True) -> dict[str, pd.DataFrame]:
         "X_val": X_val, "y_val": y_val,
         "X_test": X_test, "y_test": y_test,
     }
-    _write_cache(data)
+    _write_cache(data, (train_end, validation_end))
     return data
 
 

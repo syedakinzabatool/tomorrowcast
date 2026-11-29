@@ -1,0 +1,42 @@
+name: Daily training and report
+
+# Filename matters: agents/drift.py dispatches this exact workflow file
+# (TRAINING_WORKFLOW_FILE = "daily-training.yml") via the GitHub REST API
+# when drift crosses threshold, using the GH_PAT secret -- the default
+# GITHUB_TOKEN can't dispatch other workflows, which is why that secret
+# exists separately (see PLAN.md Phase 0).
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    # Retraining 3 model families + SHAP + promotion is slower than the
+    # hourly job but still bounded, so one bad day can't swallow the next.
+    timeout-minutes: 45
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - run: pip install -r requirements.txt
+
+      - name: Retrain all 3 model families and promote winners
+        run: python -m training.run_training
+
+      # Re-runs Forecast/Alert/Drift with the freshly-promoted models,
+      # then forces the Weather Report regardless of whether an alert
+      # fired -- the brief's "invoked once/day" requirement.
+      - name: Forced Weather Report run
+        run: python -m agents.graph --force-report

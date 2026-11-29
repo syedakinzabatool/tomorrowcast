@@ -1,0 +1,39 @@
+name: Hourly ingestion and agents
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  hourly:
+    runs-on: ubuntu-latest
+    # A stuck run must not block the next hour's scheduled trigger --
+    # GitHub Actions queues scheduled runs independently of timeout, but
+    # this still caps how long any single run can hang (e.g. a stalled
+    # Hopsworks materialization job) before GitHub kills it outright.
+    timeout-minutes: 20
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - run: pip install -r requirements.txt
+
+      - name: Ingest latest hourly observation
+        run: python -m ingestion.run_ingestion
+
+      # Forecast -> Alert -> Drift, then Weather Report only if Alert
+      # produced a genuinely new alert this run (agents/graph.py's
+      # conditional edge) -- never forced here, that's the daily job.
+      - name: Run Forecast / Alert / Drift agents
+        run: python -m agents.graph
