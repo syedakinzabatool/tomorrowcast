@@ -14,6 +14,7 @@ an explainability artifact for the capstone write-up.
 """
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 
@@ -113,6 +114,16 @@ def train_and_score() -> tuple[pd.DataFrame, dict[str, dict[str, object]]]:
     for metric, mdl in models.items():
         joblib.dump(mdl["ridge"], MODELS_DIR / f"{metric}_ridge.joblib")
         joblib.dump(mdl["random_forest"], MODELS_DIR / f"{metric}_random_forest.joblib")
+    # Persist what Phase 5's promotion step (and any future inference) needs
+    # to actually reuse these models: the shared imputer, the exact feature
+    # column order it was fit on, and which of ridge/rf won each metric
+    # (train_and_score() decides this above but previously never wrote it
+    # down anywhere -- a model file alone isn't enough to serve a prediction).
+    joblib.dump(imputer, MODELS_DIR / "imputer.joblib")
+    with open(MODELS_DIR / "feature_columns.json", "w") as f:
+        json.dump(feat_cols, f, indent=2)
+    with open(MODELS_DIR / "winners.json", "w") as f:
+        json.dump(winners, f, indent=2)
 
     frames = []
     for name in ("ridge", "random_forest", "classical_best"):
