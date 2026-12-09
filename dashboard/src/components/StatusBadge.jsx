@@ -1,4 +1,4 @@
-import { STATUS_LABEL } from "../lib/thresholds";
+import { STATUS_LABEL } from "../utils/thresholds";
 
 // Status color never carries meaning alone -- always icon + label, per the
 // dataviz skill's non-negotiables.

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, Cell } from "recharts";
-import { METRICS } from "../lib/metrics";
+import { METRICS } from "../utils/metrics";
 
 // Fixed model -> color mapping, held constant across every metric's chart
 // (color follows the entity, never its rank) -- categorical slots 1/2/3 in

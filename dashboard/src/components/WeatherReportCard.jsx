@@ -1,4 +1,4 @@
-import { formatDateTime, formatRelative } from "../lib/api";
+import { formatDateTime, formatRelative } from "../utils/api";
 
 export default function WeatherReportCard({ report }) {
   return (

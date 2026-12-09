@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDateTime, formatRelative } from "../lib/api";
+import { formatDateTime, formatRelative } from "../utils/api";
 import StatusBadge from "./StatusBadge";
 
 const AUDIENCE_LABEL = {

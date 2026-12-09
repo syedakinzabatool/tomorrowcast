@@ -1,4 +1,4 @@
-import { METRICS } from "../lib/metrics";
+import { METRICS } from "../utils/metrics";
 
 export default function ShapSection({ notes }) {
   const base = import.meta.env.BASE_URL;

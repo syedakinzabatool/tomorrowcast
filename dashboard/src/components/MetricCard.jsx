@@ -1,7 +1,7 @@
 import { LineChart, Line, ResponsiveContainer, YAxis, Tooltip } from "recharts";
-import { formatValue } from "../lib/metrics";
-import { formatDateTime } from "../lib/api";
-import { classifyMetric } from "../lib/thresholds";
+import { formatValue } from "../utils/metrics";
+import { formatDateTime } from "../utils/api";
+import { classifyMetric } from "../utils/thresholds";
 import StatusBadge from "./StatusBadge";
 
 export default function MetricCard({ metric, data }) {

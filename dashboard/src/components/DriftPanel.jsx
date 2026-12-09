@@ -1,5 +1,5 @@
-import { METRICS } from "../lib/metrics";
-import { formatRelative } from "../lib/api";
+import { METRICS } from "../utils/metrics";
+import { formatRelative } from "../utils/api";
 import StatusBadge from "./StatusBadge";
 
 function Cell({ check, kind }) {

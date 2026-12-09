@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { loadData, formatRelative } from "./lib/api";
-import { METRICS } from "./lib/metrics";
+import { loadData, formatRelative } from "./utils/api";
+import { METRICS } from "./utils/metrics";
 import MetricCard from "./components/MetricCard";
 import WeatherReportCard from "./components/WeatherReportCard";
 import AlertsPanel from "./components/AlertsPanel";
