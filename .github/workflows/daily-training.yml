@@ -10,6 +10,9 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   daily:
     runs-on: ubuntu-latest
@@ -32,11 +35,28 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Also exports artifacts/metrics CSVs + SHAP plots into
+      # dashboard/public/data (Phase 8) before artifacts/ (gitignored,
+      # local to this runner) disappears at the end of the job.
       - name: Retrain all 3 model families and promote winners
         run: python -m training.run_training
 
       # Re-runs Forecast/Alert/Drift with the freshly-promoted models,
       # then forces the Weather Report regardless of whether an alert
-      # fired -- the brief's "invoked once/day" requirement.
+      # fired -- the brief's "invoked once/day" requirement. Also writes
+      # dashboard/public/data/{forecast,drift,report}.json.
       - name: Forced Weather Report run
         run: python -m agents.graph --force-report
+
+      - name: Commit dashboard data
+        run: |
+          git config user.name "agentweather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add dashboard/public/data
+          if git diff --cached --quiet; then
+            echo "No dashboard data changes to commit."
+          else
+            git commit -m "chore(dashboard): update data from daily training run"
+            git pull --rebase https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git main
+            git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
+          fi

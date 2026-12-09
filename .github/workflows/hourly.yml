@@ -5,6 +5,9 @@ on:
     - cron: "0 * * * *"
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   hourly:
     runs-on: ubuntu-latest
@@ -35,5 +38,22 @@ jobs:
       # Forecast -> Alert -> Drift, then Weather Report only if Alert
       # produced a genuinely new alert this run (agents/graph.py's
       # conditional edge) -- never forced here, that's the daily job.
+      # This also writes dashboard/public/data/*.json (Phase 8).
       - name: Run Forecast / Alert / Drift agents
         run: python -m agents.graph
+
+      # Pushed with GH_PAT, not the default GITHUB_TOKEN, so this push
+      # counts as a different actor and actually triggers pages.yml
+      # (GitHub never re-runs workflows off a GITHUB_TOKEN-authored push).
+      - name: Commit dashboard data
+        run: |
+          git config user.name "agentweather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add dashboard/public/data
+          if git diff --cached --quiet; then
+            echo "No dashboard data changes to commit."
+          else
+            git commit -m "chore(dashboard): update data from hourly run"
+            git pull --rebase https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git main
+            git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
+          fi

@@ -1,0 +1,225 @@
+"""Phase 8: exports the pipeline's results into the static JSON (and copied
+image) files the React dashboard reads via plain `fetch()`.
+
+Two entry points, called from the two places real results exist:
+
+- `export_run(state)` -- called from agents/graph.py's __main__, right
+  after a hourly/daily agent run. Writes only from the in-memory LangGraph
+  state that run already produced -- no extra Hopsworks reads, because the
+  forecast/alert/report/drift data was never persisted anywhere queryable
+  as readable text (forecast_ledger/drift_log store numbers, not the LLM's
+  prose; agent_call_log stores call metadata, not the alert/report text
+  itself -- see agents/logs.py). This is the one place that text exists.
+
+- `export_training_artifacts()` -- called from training/run_training.py's
+  main(), right after promotion. Reads the freshly-written, but gitignored
+  and CI-ephemeral, artifacts/metrics/*.csv + artifacts/shap/* and turns
+  them into files this repo actually commits, before the CI runner (and
+  its artifacts/ directory) disappears at the end of the job.
+
+Both write into dashboard/public/data/ -- Vite copies `public/` verbatim
+into the built site, so these are served as-is, and the workflow commits
+them back to `main` so the dashboard's data updates each run.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pandas as pd
+
+from common.config import METRICS
+
+DASHBOARD_DIR = Path(__file__).resolve().parent
+DATA_DIR = DASHBOARD_DIR / "public" / "data"
+SHAP_DIR = DATA_DIR / "shap"
+
+ARTIFACTS_DIR = DASHBOARD_DIR.parent / "artifacts"
+METRICS_DIR = ARTIFACTS_DIR / "metrics"
+MODELS_DIR = ARTIFACTS_DIR / "models"
+SHAP_SRC_DIR = ARTIFACTS_DIR / "shap"
+
+MAX_ALERT_HISTORY = 20
+RECENT_HISTORY_HOURS = 72
+
+
+def _iso(ts) -> str | None:
+    if ts is None:
+        return None
+    return pd.Timestamp(ts).isoformat()
+
+
+def _write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, default=float), encoding="utf-8")
+
+
+def _read_json(path: Path, default):
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return default
+
+
+# --- export_run: from agents/graph.py's final LangGraph state ---
+
+def _recent_series(history: pd.DataFrame, metric: str, cutoff: pd.Timestamp) -> list[dict]:
+    # `history` is agents/forecast.py's already-in-memory lahore_engineered_features
+    # read -- slicing a sparkline's worth of it here costs nothing extra.
+    col = f"{metric}_value"
+    recent = history.loc[history["timestamp"] > cutoff, ["timestamp", col]].dropna()
+    return [{"t": _iso(row.timestamp), "v": getattr(row, col)} for row in recent.itertuples()]
+
+
+def _export_forecast(state: dict) -> None:
+    history = state.get("history")
+    cutoff = state["timestamp"] - pd.Timedelta(hours=RECENT_HISTORY_HOURS) if history is not None else None
+
+    metrics = {}
+    for metric in METRICS:
+        result = state["forecasts"][metric]
+        metrics[metric] = {
+            "value": result["value"],
+            "family": result["family"],
+            "model_version": result["model_version"],
+            "recent": _recent_series(history, metric, cutoff) if history is not None else [],
+        }
+    _write_json(DATA_DIR / "forecast.json", {
+        "generated_at": _iso(state["timestamp"]),
+        "target_timestamp": _iso(state["target_timestamp"]),
+        "metrics": metrics,
+    })
+
+
+def _export_drift(state: dict) -> None:
+    results = state.get("drift_results") or {}
+    metrics = {}
+    for metric in METRICS:
+        r = results.get(metric, {})
+        metrics[metric] = {"data_drift": r.get("data_drift"), "model_drift": r.get("model_drift")}
+    _write_json(DATA_DIR / "drift.json", {
+        "generated_at": _iso(state["timestamp"]),
+        "metrics": metrics,
+        "triggered": [[m, t] for m, t, _ in state.get("drift_triggered", [])],
+        "dispatched_training": bool(state.get("drift_dispatched")),
+    })
+
+
+def _export_report(state: dict) -> None:
+    # Only overwrite when this run actually produced one (hourly runs with
+    # no new alert skip the Weather Report node entirely) -- otherwise the
+    # dashboard would blank out a perfectly good report every quiet hour.
+    if "report" not in state:
+        return
+    _write_json(DATA_DIR / "report.json", {
+        "generated_at": _iso(state["timestamp"]),
+        "target_timestamp": _iso(state["target_timestamp"]),
+        "text": state["report"],
+        "provider": state.get("report_provider"),
+    })
+
+
+def _export_alerts(state: dict) -> None:
+    # Same rule as the report: only append when a new alert actually fired
+    # this run. Keeps a rolling history (most recent first), capped so the
+    # committed JSON file doesn't grow without bound.
+    if not state.get("new_alert"):
+        return
+    path = DATA_DIR / "alerts.json"
+    history = _read_json(path, [])
+    history.insert(0, {
+        "generated_at": _iso(state["timestamp"]),
+        "target_timestamp": _iso(state["target_timestamp"]),
+        "triggered": [[m, lvl] for m, lvl in state.get("triggered", [])],
+        "alerts": state.get("alerts", {}),
+        "providers": state.get("alert_providers", {}),
+    })
+    _write_json(path, history[:MAX_ALERT_HISTORY])
+
+
+def export_run(state: dict) -> None:
+    _export_forecast(state)
+    _export_drift(state)
+    _export_report(state)
+    _export_alerts(state)
+    print(f"dashboard/export_data: wrote run data to {DATA_DIR}")
+
+
+# --- export_training_artifacts: from training/run_training.py, local files only ---
+
+_FAMILY_FILES = {"classical": "classical.csv", "statistical": "statistical.csv", "deep": "deep.csv"}
+_FAMILY_CANDIDATE_ROW = {"classical": "classical_best", "statistical": "sarimax", "deep": "lstm"}
+
+
+def _baseline_rows() -> pd.DataFrame:
+    from training.data import load_train_val_test
+    from training.metrics import baseline_predict, score_long
+
+    data = load_train_val_test()
+    rows = [score_long(data["y_val"], baseline_predict(data["X_val"]), "baseline", "val")]
+    rows.append(score_long(data["y_test"], baseline_predict(data["X_test"]), "baseline", "test"))
+    return pd.concat(rows, ignore_index=True)
+
+
+def _model_metrics_table() -> dict:
+    frames = [_baseline_rows()]
+    for family, filename in _FAMILY_FILES.items():
+        path = METRICS_DIR / filename
+        if path.exists():
+            frames.append(pd.read_csv(path))
+    all_rows = pd.concat(frames, ignore_index=True)
+
+    winners_path = MODELS_DIR / "classical" / "winners.json"
+    classical_winners = json.loads(winners_path.read_text()) if winners_path.exists() else {}
+
+    metrics_out = {}
+    for metric in METRICS:
+        sub = all_rows[all_rows["metric"] == metric]
+        models = {}
+        for model_name, g in sub.groupby("model"):
+            entry = {}
+            for _, row in g.iterrows():
+                entry[row["split"]] = {"rmse": row["rmse"], "mae": row["mae"], "r2": row["r2"], "n": int(row["n"])}
+            models[model_name] = entry
+
+        # Winning family per FAMILY_CANDIDATE_ROW, by val R^2 (same rule as training/promote.py).
+        candidates = {fam: models.get(row)["val"]["r2"] for fam, row in _FAMILY_CANDIDATE_ROW.items()
+                      if row in models and "val" in models[row]}
+        baseline_r2 = models.get("baseline", {}).get("val", {}).get("r2")
+        winner_family = max(candidates, key=candidates.get) if candidates else None
+        beats_baseline = winner_family is not None and baseline_r2 is not None and candidates[winner_family] > baseline_r2
+
+        metrics_out[metric] = {
+            "models": models,
+            "winner_family": winner_family if beats_baseline else "baseline",
+            "winner_detail": classical_winners.get(metric) if winner_family == "classical" and beats_baseline else None,
+        }
+    return metrics_out
+
+
+def _export_shap() -> None:
+    if not SHAP_SRC_DIR.exists():
+        return
+    SHAP_DIR.mkdir(parents=True, exist_ok=True)
+    for png in SHAP_SRC_DIR.glob("*_summary.png"):
+        shutil.copy(png, SHAP_DIR / png.name)
+    notes_path = SHAP_SRC_DIR / "notes.txt"
+    if notes_path.exists():
+        notes = {}
+        for line in notes_path.read_text(encoding="utf-8").splitlines():
+            if ":" in line:
+                metric, text = line.split(":", 1)
+                notes[metric.strip()] = text.strip()
+        _write_json(SHAP_DIR / "notes.json", notes)
+
+
+def export_training_artifacts() -> None:
+    _write_json(DATA_DIR / "model_metrics.json", {
+        "generated_at": pd.Timestamp.now(tz="UTC").isoformat(),
+        "metrics": _model_metrics_table(),
+    })
+    _export_shap()
+    print(f"dashboard/export_data: wrote training artifacts to {DATA_DIR}")

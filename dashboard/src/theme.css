@@ -1,0 +1,76 @@
+/* Validated default palette from the dataviz skill (references/palette.md) --
+   unmodified, so no re-validation needed. Categorical slot order is the
+   CVD-safety mechanism; never reorder or cycle it. */
+:root {
+  color-scheme: light;
+
+  /* chrome & ink */
+  --surface-1: #ffffff;
+  --page-plane: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --gridline: #e7e7e7;
+  --baseline: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+
+  /* categorical (fixed order) */
+  --series-1: #257de0; /* blue */
+  --series-2: #f47230; /* orange */
+  --series-3: #00b894; /* aqua */
+  --series-4: #f2a600; /* yellow */
+  --series-5: #ee7fac; /* magenta */
+  --series-6: #008a17; /* green */
+  --series-7: #6a4ce2; /* violet */
+  --series-8: #ec4647; /* red */
+
+  /* status (fixed, never themed) */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --status-ink-on-warning: #0b0b0b;
+
+  --fill-ink: #ffffff;
+  --fill-ink-on-yellow: #0b0b0b;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page-plane: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --gridline: #303030;
+    --baseline: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--page-plane);
+  color: var(--text-primary);
+}
+
+#root {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}

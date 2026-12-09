@@ -77,10 +77,11 @@ def run(forecasts: dict, timestamp, target_timestamp) -> dict:
     if not triggered:
         log_agent_call(agent="alert", status="skipped")
         print("Alert Agent: no thresholds crossed, no alert this run.")
-        return {"triggered": [], "alerts": {}, "new_alert": False}
+        return {"triggered": [], "alerts": {}, "new_alert": False, "providers": {}}
 
     print(f"Alert Agent: thresholds crossed -- {triggered}")
     alerts: dict[str, str] = {}
+    providers: dict[str, str] = {}  # audience -> "groq" / "gemini" / "template", for the dashboard's agent-activity view
     for audience in AUDIENCES:
         relevant = [(m, lvl) for m, lvl in triggered if audience in AUDIENCE_RELEVANCE.get(lvl, [])]
         if not relevant:
@@ -99,13 +100,15 @@ def run(forecasts: dict, timestamp, target_timestamp) -> dict:
         except LLMUnavailable as exc:
             latency_ms = (time.time() - t0) * 1000
             text = _template_alert(audience, relevant)
+            provider = "template"
             log_agent_call(
                 agent="alert", status="template", latency_ms=latency_ms,
                 prompt_chars=len(prompt), response_chars=len(text), error=str(exc),
             )
         alerts[audience] = text
+        providers[audience] = provider
 
-    return {"triggered": triggered, "alerts": alerts, "new_alert": True}
+    return {"triggered": triggered, "alerts": alerts, "new_alert": True, "providers": providers}
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+{
+  "aqi": "aqi_value dominates the SHAP ranking by a wide margin (top drivers: aqi_value, temperature_roll_24h, aqi_roc_1h) -- the 24h-ahead forecast is mostly persistence (today's reading) with a secondary seasonal/trend adjustment.",
+  "temperature": "temperature_value dominates the SHAP ranking by a wide margin (top drivers: temperature_value, month_cos, uv_index_roll_3h) -- the 24h-ahead forecast is mostly persistence (today's reading) with a secondary seasonal/trend adjustment.",
+  "precipitation": "top SHAP drivers are month_cos, temperature_value, wind_direction_cos -- notably, precipitation_value is NOT the top driver, meaning the model relies more on seasonal/weather-regime cues than on the current reading for this metric.",
+  "humidity": "humidity_value dominates the SHAP ranking by a wide margin (top drivers: humidity_value, month_sin, uv_index_roll_3h) -- the 24h-ahead forecast is mostly persistence (today's reading) with a secondary seasonal/trend adjustment.",
+  "uv_index": "uv_index_value dominates the SHAP ranking by a wide margin (top drivers: uv_index_value, hour_sin, uv_index_roll_3h) -- the 24h-ahead forecast is mostly persistence (today's reading) with a secondary seasonal/trend adjustment.",
+  "wind": "top SHAP drivers are wind_value, month_sin, uv_index_roll_24h -- wind_value leads but other features (recent trend/season) contribute comparable signal, so this isn't pure persistence."
+}

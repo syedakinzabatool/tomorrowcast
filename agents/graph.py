@@ -35,11 +35,14 @@ class AgentState(TypedDict, total=False):
     forecasts: dict
     triggered: list
     alerts: dict
+    alert_providers: dict
     new_alert: bool
     force_report: bool
     report: str
+    report_provider: str
     drift_triggered: list
     drift_dispatched: bool
+    drift_results: dict
 
 
 def _forecast_node(state: AgentState) -> dict:
@@ -54,17 +57,23 @@ def _forecast_node(state: AgentState) -> dict:
 
 def _alert_node(state: AgentState) -> dict:
     result = alert.run(state["forecasts"], state["timestamp"], state["target_timestamp"])
-    return {"triggered": result["triggered"], "alerts": result["alerts"], "new_alert": result["new_alert"]}
+    return {
+        "triggered": result["triggered"], "alerts": result["alerts"],
+        "alert_providers": result["providers"], "new_alert": result["new_alert"],
+    }
 
 
 def _drift_node(state: AgentState) -> dict:
     result = drift.run(state["history"])
-    return {"drift_triggered": result["triggered"], "drift_dispatched": result["dispatched"]}
+    return {
+        "drift_triggered": result["triggered"], "drift_dispatched": result["dispatched"],
+        "drift_results": result["results"],
+    }
 
 
 def _weather_report_node(state: AgentState) -> dict:
     result = weather_report.run(state["forecasts"], state["target_timestamp"], state.get("alerts"))
-    return {"report": result["report"]}
+    return {"report": result["report"], "report_provider": result["provider"]}
 
 
 def _route_after_drift(state: AgentState) -> str:
@@ -106,3 +115,9 @@ if __name__ == "__main__":
     print(f"new_alert={final_state.get('new_alert')}  "
           f"drift_triggered={final_state.get('drift_triggered')}  "
           f"report_produced={'report' in final_state}")
+
+    # Phase 8: write this run's state into the static JSON the dashboard
+    # reads -- entirely from what's already in memory, no extra Hopsworks
+    # reads (see dashboard/export_data.py's module docstring for why).
+    from dashboard.export_data import export_run
+    export_run(final_state)

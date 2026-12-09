@@ -179,7 +179,7 @@ def run(history: pd.DataFrame) -> dict:
         print(f"Drift Agent: drift triggered for {[(m, t) for m, t, _ in triggered_metrics]}; "
               f"{'dispatched retraining' if dispatch_this_run else 'logged only (cooldown active or dispatch unavailable)'}.")
 
-    return {"triggered": triggered_metrics, "dispatched": dispatch_this_run}
+    return {"triggered": triggered_metrics, "dispatched": dispatch_this_run, "results": results}
 
 
 if __name__ == "__main__":

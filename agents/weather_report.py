@@ -71,13 +71,14 @@ def run(forecasts: dict, target_timestamp, alerts: dict[str, str] | None = None)
     except LLMUnavailable as exc:
         latency_ms = (time.time() - t0) * 1000
         text = _template_report(forecasts, target_timestamp, alert_texts)
+        provider = "template"
         log_agent_call(
             agent="weather_report", status="template", latency_ms=latency_ms,
             prompt_chars=len(prompt), response_chars=len(text), error=str(exc),
         )
 
     print(text)
-    return {"report": text}
+    return {"report": text, "provider": provider}
 
 
 if __name__ == "__main__":

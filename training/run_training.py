@@ -25,6 +25,12 @@ def main() -> None:
     print("\n=== Model Registry promotion ===")
     promote.main()
 
+    # Phase 8: export the freshly-written artifacts/metrics CSVs + SHAP
+    # plots into the dashboard's static JSON/image folder before this
+    # job's artifacts/ directory (gitignored, local to this CI run) disappears.
+    from dashboard.export_data import export_training_artifacts
+    export_training_artifacts()
+
 
 if __name__ == "__main__":
     main()
