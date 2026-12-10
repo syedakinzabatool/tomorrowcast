@@ -52,7 +52,17 @@ jobs:
       # until caught live: the data committed fine, but pages.yml never
       # triggered, because the push was still authenticated as the
       # suppressed GITHUB_TOKEN actor underneath.
+      # The push is attempted with GH_PAT first (so a successful push also
+      # triggers pages.yml), but falls back to the always-available
+      # GITHUB_TOKEN if that fails -- e.g. GH_PAT missing repo-contents
+      # write permission, as hit live once already -- so a broken GH_PAT
+      # degrades to "dashboard data lands, Pages just doesn't redeploy yet"
+      # rather than failing this job and misrepresenting the pipeline's
+      # actual (unaffected) health. The pull always uses GITHUB_TOKEN since
+      # it's read-only and never needs to "count as a different actor".
       - name: Commit dashboard data
+        env:
+          GH_TOKEN_FALLBACK: ${{ github.token }}
         run: |
           git config user.name "agentweather-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -60,8 +70,13 @@ jobs:
           git add dashboard/public/data
           if git diff --cached --quiet; then
             echo "No dashboard data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(dashboard): update data from hourly run"
+          git pull --rebase https://x-access-token:${GH_TOKEN_FALLBACK}@github.com/${GITHUB_REPOSITORY}.git main
+          if git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main; then
+            echo "Pushed with GH_PAT -- this will trigger pages.yml."
           else
-            git commit -m "chore(dashboard): update data from hourly run"
-            git pull --rebase https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git main
-            git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
+            echo "::warning::GH_PAT push failed (likely missing repo-contents write permission -- see PLAN.md Phase 8). Falling back to GITHUB_TOKEN so data still lands; this push will NOT trigger pages.yml until GH_PAT is fixed."
+            git push https://x-access-token:${GH_TOKEN_FALLBACK}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
           fi

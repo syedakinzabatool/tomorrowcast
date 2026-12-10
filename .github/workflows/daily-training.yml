@@ -52,7 +52,13 @@ jobs:
       # is required -- actions/checkout@v4 leaves a GITHUB_TOKEN auth header
       # in the local git config that otherwise silently overrides the PAT
       # in the push URL, so the push lands but never triggers pages.yml.
+      # See hourly.yml's identical step: push tries GH_PAT first (so it
+      # also triggers pages.yml) but falls back to GITHUB_TOKEN if that
+      # fails, so a broken GH_PAT doesn't fail this job over an auxiliary
+      # dashboard-sync step.
       - name: Commit dashboard data
+        env:
+          GH_TOKEN_FALLBACK: ${{ github.token }}
         run: |
           git config user.name "agentweather-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -60,8 +66,13 @@ jobs:
           git add dashboard/public/data
           if git diff --cached --quiet; then
             echo "No dashboard data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(dashboard): update data from daily training run"
+          git pull --rebase https://x-access-token:${GH_TOKEN_FALLBACK}@github.com/${GITHUB_REPOSITORY}.git main
+          if git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main; then
+            echo "Pushed with GH_PAT -- this will trigger pages.yml."
           else
-            git commit -m "chore(dashboard): update data from daily training run"
-            git pull --rebase https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git main
-            git push https://x-access-token:${GH_PAT}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
+            echo "::warning::GH_PAT push failed (likely missing repo-contents write permission -- see PLAN.md Phase 8). Falling back to GITHUB_TOKEN so data still lands; this push will NOT trigger pages.yml until GH_PAT is fixed."
+            git push https://x-access-token:${GH_TOKEN_FALLBACK}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
           fi
