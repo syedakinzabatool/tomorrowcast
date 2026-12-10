@@ -48,10 +48,15 @@ jobs:
       - name: Forced Weather Report run
         run: python -m agents.graph --force-report
 
+      # See hourly.yml's identical step for why the extraheader unset below
+      # is required -- actions/checkout@v4 leaves a GITHUB_TOKEN auth header
+      # in the local git config that otherwise silently overrides the PAT
+      # in the push URL, so the push lands but never triggers pages.yml.
       - name: Commit dashboard data
         run: |
           git config user.name "agentweather-bot"
           git config user.email "actions@users.noreply.github.com"
+          git config --local --unset-all http.https://github.com/.extraheader || true
           git add dashboard/public/data
           if git diff --cached --quiet; then
             echo "No dashboard data changes to commit."

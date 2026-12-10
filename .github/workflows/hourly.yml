@@ -45,10 +45,18 @@ jobs:
       # Pushed with GH_PAT, not the default GITHUB_TOKEN, so this push
       # counts as a different actor and actually triggers pages.yml
       # (GitHub never re-runs workflows off a GITHUB_TOKEN-authored push).
+      # actions/checkout@v4 leaves a GITHUB_TOKEN auth header in the local
+      # git config (http.https://github.com/.extraheader) -- that silently
+      # wins over the PAT embedded in the push URL below unless it's
+      # cleared first, which defeated this exact mechanism in production
+      # until caught live: the data committed fine, but pages.yml never
+      # triggered, because the push was still authenticated as the
+      # suppressed GITHUB_TOKEN actor underneath.
       - name: Commit dashboard data
         run: |
           git config user.name "agentweather-bot"
           git config user.email "actions@users.noreply.github.com"
+          git config --local --unset-all http.https://github.com/.extraheader || true
           git add dashboard/public/data
           if git diff --cached --quiet; then
             echo "No dashboard data changes to commit."
