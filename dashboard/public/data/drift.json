@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-10T10:24:12.339474",
+  "metrics": {
+    "aqi": {
+      "data_drift": null,
+      "model_drift": null
+    },
+    "temperature": {
+      "data_drift": null,
+      "model_drift": null
+    },
+    "precipitation": {
+      "data_drift": null,
+      "model_drift": null
+    },
+    "humidity": {
+      "data_drift": null,
+      "model_drift": null
+    },
+    "uv_index": {
+      "data_drift": null,
+      "model_drift": null
+    },
+    "wind": {
+      "data_drift": null,
+      "model_drift": null
+    }
+  },
+  "triggered": [],
+  "dispatched_training": false
+}
