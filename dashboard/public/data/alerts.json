@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-10T17:59:42.776084",
+    "target_timestamp": "2026-12-11T17:59:42.776084",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Alert: The forecasted AQI for Lahore tomorrow is 144 (Unhealthy for Sensitive Groups). People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and use air\u2011conditioners or air purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers or prescribed medications handy, monitor symptoms closely, and seek medical attention promptly if breathing difficulties worsen.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of 144 today, which is unhealthy for sensitive groups. All outdoor workers should wear N\u201195 or equivalent respirators, take frequent breaks in shaded or indoor areas, and limit strenuous activity whenever possible. Keep hydrated and monitor for symptoms such as coughing or shortness of breath; seek medical attention if they worsen."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-10T16:29:16.659426",
     "target_timestamp": "2026-12-11T16:29:16.659426",
     "triggered": [
