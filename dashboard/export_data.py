@@ -76,7 +76,13 @@ def _recent_series(history: pd.DataFrame, metric: str, cutoff: pd.Timestamp) -> 
 
 def _export_forecast(state: dict) -> None:
     history = state.get("history")
-    cutoff = state["timestamp"] - pd.Timedelta(hours=RECENT_HISTORY_HOURS) if history is not None else None
+    # Derive the cutoff from history's own (possibly tz-aware) timestamp
+    # column, not state["timestamp"] (always tz-naive, per agents/logs.py's
+    # _now_utc) -- agents/drift.py already learned this lesson the hard way
+    # (_recently_triggered's docstring): comparing a naive and an aware
+    # Timestamp raises instead of coercing, and a live fg.read() can come
+    # back tz-aware. This crashed every hourly run in production until fixed.
+    cutoff = history["timestamp"].max() - pd.Timedelta(hours=RECENT_HISTORY_HOURS) if history is not None else None
 
     metrics = {}
     for metric in METRICS:
