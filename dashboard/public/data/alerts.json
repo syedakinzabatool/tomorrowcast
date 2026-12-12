@@ -1,5 +1,29 @@
 [
   {
+    "generated_at": "2026-12-12T17:49:51.858395",
+    "target_timestamp": "2026-12-13T17:49:51.858395",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ],
+      [
+        "humidity",
+        "high"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 177 tomorrow, which is in the \u201cunhealthy\u201d range. People, especially those with breathing or heart conditions, children, and the elderly, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay informed and take simple steps to protect your health.",
+      "sensitive_groups": "The forecast for tomorrow shows an AQI of 177 (unhealthy) and humidity above 95\u202f%, which can aggravate asthma, heart and respiratory problems and increase discomfort for children, pregnant people and the elderly. Stay indoors with windows and doors closed, run air\u2011conditioners or fans on a dry setting, and use a HEPA or N\u201195 mask if you must go outside; keep inhalers, heart medication and a supply of clean water readily available. Limit physical exertion, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult or chest pain occurs.",
+      "outdoor_workers": "Alert: The air quality today is expected to be unhealthy (AQI\u202f\u2248\u202f177) and humidity will be very high (\u2248\u202f95%). All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity to the cooler early\u2011morning hours, and take frequent breaks in shaded or well\u2011ventilated areas while drinking plenty of water and electrolyte fluids. If you feel dizziness, shortness of breath, or excessive fatigue, stop work immediately and seek a cooler, cleaner environment."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-12T02:15:17.987067",
     "target_timestamp": "2026-12-13T02:15:17.987067",
     "triggered": [
