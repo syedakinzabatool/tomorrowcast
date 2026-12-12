@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-12T02:15:17.987067",
+    "target_timestamp": "2026-12-13T02:15:17.987067",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 165 tomorrow, which is above the \u201cunhealthy\u201d level. People, especially children, the elderly and those with breathing problems, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay safe.",
+      "sensitive_groups": "Alert: Lahore\u2019s air quality tomorrow is forecast to reach an AQI of 165 (unhealthy), posing a risk for asthma, heart\u2011lung patients, children, pregnant people, and seniors. Stay indoors with windows and doors closed, run air\u2011conditioners or fans on recirculation mode, and use HEPA or N\u201195 masks if you must go outside; keep rescue inhalers and any prescribed heart\u2011lung medication readily available. Monitor symptoms closely, limit physical exertion, and seek medical help immediately if breathing difficulties worsen.",
+      "outdoor_workers": "Alert for Lahore (today): The air\u2011quality index is expected to reach 165\u202f(\u201cunhealthy\u201d), so limit outdoor work to essential tasks only and keep exposure periods short. All workers should wear N95 or equivalent particulate\u2011filter masks, take frequent breaks in clean\u2011air shelters, and stay well\u2011hydrated while monitoring for coughing, throat irritation or difficulty breathing. If possible, postpone heavy\u2011sweat activities until the AQI improves, and ensure any indoor rest areas are kept sealed from polluted air."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-11T19:18:31.182704",
     "target_timestamp": "2026-12-12T19:18:31.182704",
     "triggered": [
