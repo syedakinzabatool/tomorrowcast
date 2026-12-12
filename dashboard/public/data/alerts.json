@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-12T17:59:28.048693",
+    "target_timestamp": "2026-12-13T17:59:28.048693",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 198 tomorrow, which is classified as \u201cunhealthy.\u201d People with respiratory or heart conditions, the elderly, children, and anyone exercising outdoors should limit prolonged outdoor activities and consider wearing a protective mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay informed and take simple steps to protect your health.",
+      "sensitive_groups": "Alert: The forecasted air\u2011quality index for Lahore will reach 197.5, entering the \u201cunhealthy\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and use air\u2011purifiers or a damp cloth over vents; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart or breathing medication handy, monitor symptoms closely, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 198 today, which is in the \u201cunhealthy\u201d range. All outdoor workers should wear certified N95/FFP2 masks, limit continuous exposure by taking frequent breaks in well\u2011ventilated indoor or shaded areas, and stay well\u2011hydrated; avoid heavy physical exertion during the peak pollution hours (mid\u2011morning to late afternoon). Construction sites should wet down dusty areas and keep equipment filters clean, delivery crews should plan routes that minimize time in traffic\u2011congested zones, agricultural workers should postpone sowing or spraying if possible, and traffic police should rotate shifts and use portable air\u2011purifying fans at checkpoints. If you experience coughing, shortness of breath, or chest tightness, seek medical attention promptly."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-12T17:49:51.858395",
     "target_timestamp": "2026-12-13T17:49:51.858395",
     "triggered": [
