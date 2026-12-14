@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-14T12:45:15.501241",
+    "target_timestamp": "2026-12-15T12:45:15.501241",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "The forecast for the next 24\u202fhours shows an Air Quality Index of around 168, which is in the \u201cunhealthy\u201d range. People, especially those with respiratory or heart conditions, children, and the elderly, should limit prolonged outdoor activities and consider using a mask if they need to be outside. Keep windows closed and use air\u2011purifying fans or filters where possible.",
+      "sensitive_groups": "The forecast AQI for tomorrow in Lahore is expected to reach 167 (unhealthy), so people with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible and keep windows and doors closed. If you must go outside, wear a properly fitted N\u201195 or higher\u2011efficiency mask, limit physical exertion, and avoid traffic\u2011heavy routes. Keep rescue inhalers, heart medication, and a supply of clean\u2011air devices (air\u2011conditioner with fresh\u2011air filter or portable HEPA purifier) ready, and monitor symptoms closely; seek medical help if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The forecasted Air Quality Index for today is 167 (unhealthy). All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Stay well\u2011hydrated, keep windows closed on site, and monitor symptoms such as coughing or shortness of breath \u2013 seek medical help if they worsen."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-13T23:34:19.283971",
     "target_timestamp": "2026-12-14T23:34:19.283971",
     "triggered": [

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T23:34:19.283971",
-  "target_timestamp": "2026-12-14T23:34:19.283971",
+  "generated_at": "2026-12-14T12:45:15.501241",
+  "target_timestamp": "2026-12-15T12:45:15.501241",
   "metrics": {
     "aqi": {
       "value": 167.54159528756279,
@@ -57,7 +57,7 @@
       ]
     },
     "precipitation": {
-      "value": 0.004301563655003934,
+      "value": 0.004301573587392402,
       "family": "deep",
       "model_version": 1,
       "recent": [
