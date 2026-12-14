@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-14T21:54:44.959961",
+    "target_timestamp": "2026-12-15T21:54:44.959961",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "The air\u2011quality index for Lahore is expected to reach about 164 tomorrow, which is above the \u201cunhealthy\u201d level. People, especially children, the elderly and those with breathing problems, should limit prolonged outdoor activities and keep windows closed when possible. If you need to be outside, consider wearing a mask that filters fine particles.",
+      "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 164\u202f(\u201cunhealthy\u201d) today, posing a risk especially for asthma, heart or respiratory patients, children, pregnant people, and the elderly. Stay indoors with windows and doors closed, run air\u2011conditioners or fans on recirculation mode, and use a HEPA or N95 mask if you must go outside; keep rescue inhalers, heart medication, and any prescribed inhalers readily available. Monitor symptoms closely, limit physical exertion, stay well\u2011hydrated, and seek medical attention promptly if breathing becomes difficult or chest pain occurs.",
+      "outdoor_workers": "Alert: The forecasted air\u2011quality index for today is 164 (unhealthy). All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded, well\u2011ventilated areas. Keep hydrated, watch for symptoms such as coughing or shortness of breath, and seek medical help if they worsen."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-14T17:37:37.370847",
     "target_timestamp": "2026-12-15T17:37:37.370847",
     "triggered": [

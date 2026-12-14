@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-14T17:37:37.370847",
-  "target_timestamp": "2026-12-15T17:37:37.370847",
+  "generated_at": "2026-12-14T21:54:44.959961",
+  "target_timestamp": "2026-12-15T21:54:44.959961",
   "metrics": {
     "aqi": {
-      "value": 164.15652243591808,
+      "value": 164.15652086602924,
       "family": "deep",
       "model_version": 1,
       "recent": [
@@ -57,7 +57,7 @@
       ]
     },
     "precipitation": {
-      "value": 0.0223463048720417,
+      "value": 0.022346299905847473,
       "family": "deep",
       "model_version": 1,
       "recent": [
@@ -112,7 +112,7 @@
       ]
     },
     "uv_index": {
-      "value": 0.06949971582631986,
+      "value": 0.06949971582631967,
       "family": "statistical",
       "model_version": 1,
       "recent": [
