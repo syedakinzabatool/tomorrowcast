@@ -38,7 +38,7 @@ from torch import nn
 from common.config import METRICS
 from common.lstm_model import LSTMForecaster
 from training.data import load_train_val_test
-from training.metrics import score_long
+from training.metrics import circular_score, from_circular_components, score_long, to_circular_components
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 METRICS_DIR = ARTIFACTS_DIR / "metrics"
@@ -54,7 +54,12 @@ BATCH_SIZE = 64
 LEARNING_RATE = 1e-3
 SEED = 42
 
-TARGET_COLS = [f"target_{m}" for m in METRICS]
+# Wind direction (circular) rides along as 2 more jointly-predicted
+# outputs -- sin/cos of the 24h-ahead degree value, not the raw degree
+# itself, since a plain regression on raw degrees would treat a 359->1
+# wraparound as a huge miss. Reconstructed via atan2 after inference, same
+# as the classical/statistical families.
+TARGET_COLS = [f"target_{m}" for m in METRICS] + ["target_wind_direction_sin", "target_wind_direction_cos"]
 
 
 def _feature_columns(X: pd.DataFrame) -> list[str]:
@@ -99,6 +104,16 @@ def main() -> None:
     X_train, y_train = data["X_train"], data["y_train"]
     X_val, y_val = data["X_val"], data["y_val"]
     X_test, y_test = data["X_test"], data["y_test"]
+
+    # Keep the true (pre-window) raw-degree wind direction targets around
+    # for circular scoring later, before deriving the sin/cos columns
+    # _build_windows actually trains against.
+    yval_true_deg = y_val["target_wind_direction"].to_numpy(dtype=np.float64)
+    ytest_true_deg = y_test["target_wind_direction"].to_numpy(dtype=np.float64)
+    for y in (y_train, y_val, y_test):
+        sin_, cos_ = to_circular_components(y["target_wind_direction"])
+        y["target_wind_direction_sin"] = sin_
+        y["target_wind_direction_cos"] = cos_
 
     feature_cols = _feature_columns(X_train)
     print(f"[deep] {len(feature_cols)} feature columns, {len(X_train)}/{len(X_val)}/{len(X_test)} rows train/val/test")
@@ -225,7 +240,21 @@ def main() -> None:
 
     val_scores = score_long(yval_raw_df, val_pred_df, "lstm", "val")
     test_scores = score_long(ytest_raw_df, test_pred_df, "lstm", "test")
-    all_scores = pd.concat([val_scores, test_scores], ignore_index=True)
+
+    # Wind direction: reconstruct degrees from the predicted sin/cos
+    # columns and score circularly against the true (pre-window) degree
+    # targets, sliced to line up with _build_windows' label indexing
+    # (window i's label is row i+LOOKBACK-1).
+    val_pred_deg = from_circular_components(val_pred_df["target_wind_direction_sin"], val_pred_df["target_wind_direction_cos"])
+    test_pred_deg = from_circular_components(test_pred_df["target_wind_direction_sin"], test_pred_df["target_wind_direction_cos"])
+    wd_val_score = circular_score(pd.Series(yval_true_deg[LOOKBACK - 1:]), pd.Series(val_pred_deg))
+    wd_test_score = circular_score(pd.Series(ytest_true_deg[LOOKBACK - 1:]), pd.Series(test_pred_deg))
+    wd_scores = pd.DataFrame([
+        {"model": "lstm", "split": "val", "metric": "wind_direction", **wd_val_score},
+        {"model": "lstm", "split": "test", "metric": "wind_direction", **wd_test_score},
+    ])
+
+    all_scores = pd.concat([val_scores, test_scores, wd_scores], ignore_index=True)
 
     METRICS_DIR.mkdir(parents=True, exist_ok=True)
     all_scores.to_csv(METRICS_DIR / "deep.csv", index=False)
@@ -267,6 +296,7 @@ def main() -> None:
         base_r2 = baseline_val_r2[m]
         beat = "BEAT baseline" if lstm_r2 > base_r2 else "below baseline"
         print(f"  {m:14s}  lstm={lstm_r2:7.3f}  baseline={base_r2:7.3f}  ({beat})")
+    print(f"  {'wind_direction':14s}  lstm={wd_val_score['r2']:7.3f}  (circular R^2, no persistence baseline row above)")
 
     print("\n--- val scores ---")
     print(val_scores.to_string(index=False))

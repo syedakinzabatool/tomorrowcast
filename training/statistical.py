@@ -50,7 +50,7 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 from common.config import METRICS
 from training.data import load_train_val_test
-from training.metrics import score_long
+from training.metrics import circular_score, from_circular_components, score_long
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 MODELS_DIR = ARTIFACTS_DIR / "models" / "statistical"
@@ -152,12 +152,47 @@ def train_and_score() -> tuple[pd.DataFrame, dict[str, object]]:
 
             results.save(str(MODELS_DIR / f"{metric}.pkl"))
 
+        # Wind direction (circular): two SARIMAX models, one per already-
+        # engineered wind_direction_sin/cos feature column (the same
+        # cyclical encoding used elsewhere as a model input) -- forecast
+        # each forward the same way, then recombine via atan2 and score
+        # with circular_score instead of plain R^2, which would wrongly
+        # treat a 359->1 wraparound as a huge miss.
+        wd_pred_val_comp: dict[str, list[float]] = {}
+        wd_pred_test_comp: dict[str, list[float]] = {}
+        t0 = time.time()
+        for comp in ("sin", "cos"):
+            col = f"wind_direction_{comp}"
+            s_train = _hourly_series(X_train, col)
+            s_val = _hourly_series(X_val, col)
+            s_test = _hourly_series(X_test, col)
+
+            mod = SARIMAX(
+                s_train, order=ORDER, seasonal_order=SEASONAL_ORDER,
+                enforce_stationarity=False, enforce_invertibility=False,
+            )
+            results = mod.fit(disp=False)
+            val_preds, results = _walk_forward(results, s_val, _real_timestamps(X_val))
+            test_preds, results = _walk_forward(results, s_test, _real_timestamps(X_test))
+            wd_pred_val_comp[comp] = val_preds
+            wd_pred_test_comp[comp] = test_preds
+            results.save(str(MODELS_DIR / f"wind_direction_{comp}.pkl"))
+        fit_times["wind_direction"] = time.time() - t0
+
+    wd_val_deg = from_circular_components(wd_pred_val_comp["sin"], wd_pred_val_comp["cos"])
+    wd_test_deg = from_circular_components(wd_pred_test_comp["sin"], wd_pred_test_comp["cos"])
+    wd_val_score = circular_score(y_val["target_wind_direction"], wd_val_deg)
+    wd_test_score = circular_score(y_test["target_wind_direction"], wd_test_deg)
+    val_r2s["wind_direction"] = wd_val_score["r2"]
+
     yv_pred = pd.DataFrame(pred_val, index=y_val.index)
     yte_pred = pd.DataFrame(pred_test, index=y_test.index)
 
     frames = [
         score_long(y_val, yv_pred, "sarimax", "val"),
         score_long(y_test, yte_pred, "sarimax", "test"),
+        pd.DataFrame([{"model": "sarimax", "split": "val", "metric": "wind_direction", **wd_val_score}]),
+        pd.DataFrame([{"model": "sarimax", "split": "test", "metric": "wind_direction", **wd_test_score}]),
     ]
     metrics_df = pd.concat(frames, ignore_index=True)
 
@@ -188,6 +223,11 @@ def main() -> None:
         print(f"\n-- {metric} -- sarimax val R2={r2:.3f} vs baseline val R2={baseline_r2:.3f} ({beat}); "
               f"fit time={extra['fit_times'][metric]:.1f}s")
         print(sub.to_string(index=False))
+
+    wd_sub = metrics_df[metrics_df["metric"] == "wind_direction"]
+    print(f"\n-- wind_direction (circular) -- sarimax val R2={extra['val_r2s']['wind_direction']:.3f}; "
+          f"fit time={extra['fit_times']['wind_direction']:.1f}s")
+    print(wd_sub.to_string(index=False))
 
     print(f"\nTotal runtime: {total_elapsed:.1f}s")
 

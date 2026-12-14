@@ -1,5 +1,5 @@
 import { LineChart, Line, ResponsiveContainer, YAxis, Tooltip } from "recharts";
-import { formatValue } from "../utils/metrics";
+import { compassLabel, formatValue } from "../utils/metrics";
 import { formatDateTime } from "../utils/api";
 import { classifyMetric } from "../utils/thresholds";
 import StatusBadge from "./StatusBadge";
@@ -14,9 +14,10 @@ export default function MetricCard({ metric, data }) {
     );
   }
 
-  const { value, family, recent } = data;
+  const { value, family, recent, direction_degrees, rain_probability_pct } = data;
   const { status } = classifyMetric(metric.key, value);
   const series = recent.map((p) => ({ t: p.t, v: p.v }));
+  const compass = direction_degrees != null ? compassLabel(direction_degrees) : null;
 
   return (
     <div className="card metric-card">
@@ -27,8 +28,14 @@ export default function MetricCard({ metric, data }) {
       <div className="metric-hero">
         {formatValue(metric.key, value)}
         <span className="metric-unit">{metric.unit}</span>
+        {compass && <span className="metric-unit metric-direction">{Math.round(direction_degrees)}&deg; {compass}</span>}
       </div>
       <div className="metric-sub">24h-ahead forecast, served by {family}</div>
+      {rain_probability_pct != null && !Number.isNaN(rain_probability_pct) && (
+        <div className="metric-sub">
+          {Math.round(rain_probability_pct)}% chance of rain <span className="metric-sub-faint">(Open-Meteo forecast, not our own model)</span>
+        </div>
+      )}
       {series.length > 1 && (
         <div className="metric-sparkline" aria-hidden="true">
           <ResponsiveContainer width="100%" height={40}>

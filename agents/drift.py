@@ -38,7 +38,7 @@ from agents.config import (
     MODEL_DRIFT_RMSE_RATIO,
     MODEL_DRIFT_WINDOW_HOURS,
 )
-from agents.logs import log_drift
+from agents.logs import FORECAST_LEDGER_VERSION, log_drift
 from agents.model_registry import get_promoted_metadata
 from common.config import METRICS, optional_env
 from common.hopsworks_client import get_feature_store, get_model_registry
@@ -136,7 +136,7 @@ def _dispatch_training_workflow(reason: str) -> bool:
 
 def run(history: pd.DataFrame) -> dict:
     mr = get_model_registry()
-    ledger = _read_fg_or_empty("forecast_ledger")
+    ledger = _read_fg_or_empty("forecast_ledger", version=FORECAST_LEDGER_VERSION)
     drift_log_history = _read_fg_or_empty("drift_log")
     train_data = load_train_val_test()
 

@@ -52,7 +52,6 @@ AUDIENCE_RELEVANCE: dict[str, list[str]] = {
     "heavy": ["general_public", "outdoor_workers"],
     "extreme": ["general_public", "sensitive_groups", "outdoor_workers"],
     "high": ["sensitive_groups", "outdoor_workers"],
-    "extreme_": ["general_public", "sensitive_groups", "outdoor_workers"],
     "strong": ["outdoor_workers"],
     "storm": ["general_public", "sensitive_groups", "outdoor_workers"],
 }

@@ -76,6 +76,18 @@ TARGETS_FG_NAME = "lahore_targets"
 TRAINING_FV_NAME = "lahore_training_view"
 TARGET_HORIZON_HOURS = 24
 
+# v2: adds target_wind_direction, and -- more importantly -- is the table
+# refresh_targets() keeps growing daily. v1 (FG_VERSION) was only ever
+# written by this file's one-time run(), which nobody re-ran after the
+# initial backfill; it silently froze at 2026-11-24 while production kept
+# ingesting live data for three more weeks, so every "daily" retraining
+# since then was actually re-fitting on the exact same stale window. v2 is
+# sourced straight from lahore_engineered_features (already gap-free,
+# already live-current) instead of re-fetching Open-Meteo, so it can be
+# refreshed in seconds with no archive-API lag. See [[project_agentweather]].
+TARGETS_FG_VERSION = 2
+TRAINING_FV_VERSION = 2
+
 # Each insert() call launches its own Spark materialization job on the
 # (shared, free-tier) Hopsworks cluster -- that job, not the data upload
 # itself, is what's flaky and resource-sensitive. Smaller chunks mean more
@@ -108,7 +120,15 @@ def _existing_timestamps(fg) -> set:
     """
     try:
         existing = fg.read()
-    except Exception:
+    except Exception as exc:
+        # A read failure here is silently treated as "nothing exists yet",
+        # which is only safe when the feature group really is empty. If it
+        # isn't (read failed for some other, transient reason instead),
+        # the caller will try to insert rows that already exist, which is
+        # exactly the upsert-over-existing-keys trigger described above --
+        # so at minimum make that failure loud instead of invisible.
+        print(f"{getattr(fg, 'name', fg)}: couldn't read existing timestamps ({exc}); "
+              f"proceeding as if empty -- this is only safe if it actually is.")
         return set()
     if existing.empty:
         return set()
@@ -296,11 +316,17 @@ def build_targets(fused: pd.DataFrame) -> pd.DataFrame:
     this backfilled range, so target_available=False for them -- flagged,
     not dropped, so the feature view can filter them out explicitly rather
     than them silently vanishing.
+
+    target_wind_direction is the plain 0-360 degree value, shifted the same
+    way -- stored raw here; each training family handles the circular
+    (0deg==360deg) wraparound itself via sin/cos decomposition before
+    fitting, rather than this table storing pre-decomposed columns.
     """
     targets = pd.DataFrame({"timestamp": fused["timestamp"]})
     for metric in METRICS:
         field = METRIC_TO_RAW_FIELD[metric]
         targets[f"target_{metric}"] = fused[field].astype(float).shift(-TARGET_HORIZON_HOURS)
+    targets["target_wind_direction"] = fused["wind_direction"].astype(float).shift(-TARGET_HORIZON_HOURS)
 
     last_available_ts = fused["timestamp"].max() - pd.Timedelta(hours=TARGET_HORIZON_HOURS)
     targets["target_available"] = fused["timestamp"] <= last_available_ts
@@ -335,10 +361,10 @@ def run(start_date: str, end_date: str) -> dict:
     )
     targets_fg = get_or_create_feature_group(
         name=TARGETS_FG_NAME,
-        version=FG_VERSION,
+        version=TARGETS_FG_VERSION,
         primary_key=["timestamp"],
         event_time="timestamp",
-        description="24h-ahead training targets per metric, shifted from lahore_raw_observations.",
+        description="v2: 24h-ahead training targets per metric + wind direction, shifted from lahore_raw_observations.",
     )
 
     fused_for_raw = fused.copy()
@@ -370,14 +396,90 @@ def run(start_date: str, end_date: str) -> dict:
     )
     fs.get_or_create_feature_view(
         name=TRAINING_FV_NAME,
-        version=FG_VERSION,
+        version=TRAINING_FV_VERSION,
         query=query,
-        description="Engineered features joined with 24h-ahead targets, for Phase 5 training.",
-        labels=[f"target_{metric}" for metric in METRICS],
+        description="v2: engineered features joined with 24h-ahead targets (+ wind direction), for training.",
+        labels=[f"target_{metric}" for metric in METRICS] + ["target_wind_direction"],
     )
     print(f"Feature view '{TRAINING_FV_NAME}' ready.")
 
     return {"rows": len(fused), "fused": fused, "features": features, "targets": targets}
+
+
+def build_targets_from_features(history: pd.DataFrame) -> pd.DataFrame:
+    """Same shape as build_targets(), but sourced from
+    lahore_engineered_features' own history instead of a fresh Open-Meteo
+    fetch -- that feature group is already gap-free and already current to
+    the latest live-ingested hour, so there's no reason to re-fetch and no
+    archive-API finalization lag to wait on. wind_direction isn't stored as
+    a plain degree column there (only its sin/cos encoding is), so it's
+    reconstructed via atan2 -- an exact, lossless round-trip.
+    """
+    history = history.sort_values("timestamp").reset_index(drop=True)
+    targets = pd.DataFrame({"timestamp": history["timestamp"]})
+    for metric in METRICS:
+        targets[f"target_{metric}"] = history[f"{metric}_value"].astype(float).shift(-TARGET_HORIZON_HOURS)
+
+    wind_dir_deg = np.degrees(
+        np.arctan2(history["wind_direction_sin"], history["wind_direction_cos"])
+    ) % 360
+    targets["target_wind_direction"] = wind_dir_deg.shift(-TARGET_HORIZON_HOURS)
+
+    last_available_ts = history["timestamp"].max() - pd.Timedelta(hours=TARGET_HORIZON_HOURS)
+    targets["target_available"] = history["timestamp"] <= last_available_ts
+    return targets
+
+
+def refresh_targets() -> dict:
+    """Incrementally extends lahore_targets v2 using data already live in
+    lahore_engineered_features. Append-only (never upserts an existing
+    timestamp, same safe pattern as run()'s _drop_existing -- overwriting
+    existing primary keys is what triggered real Hudi job failures during
+    Phase 3's backfill). Meant to run once a day, right before training, so
+    training/data.py's rolling window has fresh targets to roll into
+    instead of a frozen backfill end date.
+    """
+    fs = get_feature_store()
+    targets_fg = get_or_create_feature_group(
+        name=TARGETS_FG_NAME,
+        version=TARGETS_FG_VERSION,
+        primary_key=["timestamp"],
+        event_time="timestamp",
+        description="v2: 24h-ahead training targets per metric + wind direction, shifted from lahore_raw_observations.",
+    )
+    features_fg = fs.get_feature_group(name=FEATURES_FG_NAME, version=FG_VERSION)
+
+    # Metadata-only, idempotent -- no Spark job, safe to call every time
+    # this function runs. Ensures the view training/data.py reads exists
+    # even when this is the first thing to ever touch lahore_targets v2
+    # (e.g. this function created the FG above but run()'s one-time
+    # backfill, which otherwise creates this view, was never re-run).
+    query = features_fg.select_all().join(
+        targets_fg.select_except(["timestamp"]),
+        on=["timestamp"],
+    )
+    fs.get_or_create_feature_view(
+        name=TRAINING_FV_NAME,
+        version=TRAINING_FV_VERSION,
+        query=query,
+        description="v2: engineered features joined with 24h-ahead targets (+ wind direction), for training.",
+        labels=[f"target_{metric}" for metric in METRICS] + ["target_wind_direction"],
+    )
+
+    history = features_fg.read()
+    targets = build_targets_from_features(history)
+    targets = targets[targets["target_available"]]  # only rows whose +24h value has actually matured
+
+    existing = _existing_timestamps(targets_fg)
+    targets = _drop_existing(targets, existing, TARGETS_FG_NAME)
+    if targets.empty:
+        print(f"{TARGETS_FG_NAME}: already caught up -- no newly-matured rows to add.")
+        return {"inserted": 0}
+
+    _insert_in_chunks(targets_fg, targets, {"kafka_timeout": 30}, TARGETS_FG_NAME)
+    print(f"{TARGETS_FG_NAME}: inserted {len(targets)} newly-matured row(s) "
+          f"({targets['timestamp'].min()} .. {targets['timestamp'].max()}).")
+    return {"inserted": len(targets)}
 
 
 if __name__ == "__main__":

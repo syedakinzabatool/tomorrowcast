@@ -31,7 +31,12 @@ from sklearn.metrics import r2_score
 
 from common.config import METRICS
 from training.data import load_train_val_test
-from training.metrics import score_long
+from training.metrics import (
+    circular_score,
+    from_circular_components,
+    score_long,
+    to_circular_components,
+)
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 MODELS_DIR = ARTIFACTS_DIR / "models" / "classical"
@@ -110,10 +115,40 @@ def train_and_score() -> tuple[pd.DataFrame, dict[str, dict[str, object]]]:
 
         models[metric] = {"ridge": ridge, "random_forest": rf}
 
+    # --- Wind direction (circular): same Ridge/RF treatment as above, but
+    # fit against sin/cos components and reconstruct degrees via atan2
+    # before scoring. Kept as its own block instead of folded into the
+    # METRICS loop -- two sub-models per candidate plus a reconstruction
+    # step is different enough to make that loop harder to read for the
+    # 6 metrics that don't need any of it.
+    wd_train_sin, wd_train_cos = to_circular_components(y_train["target_wind_direction"])
+    wd_models: dict[str, dict[str, object]] = {}
+    wd_pred_val_deg: dict[str, object] = {}
+    wd_pred_test_deg: dict[str, object] = {}
+    for name, Model, kwargs in [("ridge", Ridge, dict(alpha=RIDGE_ALPHA)),
+                                 ("random_forest", RandomForestRegressor, RF_PARAMS)]:
+        m_sin, m_cos = Model(**kwargs), Model(**kwargs)
+        m_sin.fit(Xtr, wd_train_sin)
+        m_cos.fit(Xtr, wd_train_cos)
+        wd_models[name] = {"sin": m_sin, "cos": m_cos}
+        wd_pred_val_deg[name] = from_circular_components(m_sin.predict(Xv), m_cos.predict(Xv))
+        wd_pred_test_deg[name] = from_circular_components(m_sin.predict(Xte), m_cos.predict(Xte))
+
+    wd_val_r2 = {name: circular_score(y_val["target_wind_direction"], pred)["r2"]
+                 for name, pred in wd_pred_val_deg.items()}
+    wd_winner = max(wd_val_r2, key=wd_val_r2.get)
+    winners["wind_direction"] = wd_winner
+    val_r2s["wind_direction"] = wd_val_r2
+    wd_pred_val_deg["classical_best"] = wd_pred_val_deg[wd_winner]
+    wd_pred_test_deg["classical_best"] = wd_pred_test_deg[wd_winner]
+
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     for metric, mdl in models.items():
         joblib.dump(mdl["ridge"], MODELS_DIR / f"{metric}_ridge.joblib")
         joblib.dump(mdl["random_forest"], MODELS_DIR / f"{metric}_random_forest.joblib")
+    for name, mdl in wd_models.items():
+        joblib.dump(mdl["sin"], MODELS_DIR / f"wind_direction_{name}_sin.joblib")
+        joblib.dump(mdl["cos"], MODELS_DIR / f"wind_direction_{name}_cos.joblib")
     # Persist what Phase 5's promotion step (and any future inference) needs
     # to actually reuse these models: the shared imputer, the exact feature
     # column order it was fit on, and which of ridge/rf won each metric
@@ -131,12 +166,17 @@ def train_and_score() -> tuple[pd.DataFrame, dict[str, dict[str, object]]]:
         yte_pred = pd.DataFrame(pred_test[name])
         frames.append(score_long(y_val, yv_pred, name, "val"))
         frames.append(score_long(y_test, yte_pred, name, "test"))
+    for name in ("ridge", "random_forest", "classical_best"):
+        for split, y_true, pred in (("val", y_val, wd_pred_val_deg[name]), ("test", y_test, wd_pred_test_deg[name])):
+            s = circular_score(y_true["target_wind_direction"], pred)
+            if s is not None:
+                frames.append(pd.DataFrame([{"model": name, "split": split, "metric": "wind_direction", **s}]))
     metrics_df = pd.concat(frames, ignore_index=True)
 
     METRICS_DIR.mkdir(parents=True, exist_ok=True)
     metrics_df.to_csv(METRICS_DIR / "classical.csv", index=False)
 
-    return metrics_df, {"models": models, "winners": winners, "val_r2s": val_r2s, "X_test": Xte}
+    return metrics_df, {"models": models, "wd_models": wd_models, "winners": winners, "val_r2s": val_r2s, "X_test": Xte}
 
 
 def compute_shap(models: dict[str, dict[str, object]], X_test: pd.DataFrame) -> None:
@@ -210,6 +250,13 @@ def main() -> None:
               f"(ridge val R2={r2s['ridge']:.3f}, rf val R2={r2s['random_forest']:.3f}, "
               f"baseline val R2={baseline_val_r2[metric]:.3f})")
         print(sub.to_string(index=False))
+
+    wd_winner = extra["winners"]["wind_direction"]
+    wd_r2s = extra["val_r2s"]["wind_direction"]
+    wd_sub = metrics_df[metrics_df["metric"] == "wind_direction"]
+    print(f"\n-- wind_direction (circular) -- winner: {wd_winner} "
+          f"(ridge val R2={wd_r2s['ridge']:.3f}, rf val R2={wd_r2s['random_forest']:.3f})")
+    print(wd_sub.to_string(index=False))
 
     total_elapsed = time.time() - t0
     print(f"\nTotal runtime: {total_elapsed:.1f}s")

@@ -106,6 +106,39 @@ def fetch_open_meteo_air_quality() -> dict:
     return {"timestamp": hourly["time"][idx], "aqi": hourly["us_aqi"][idx]}
 
 
+def fetch_precipitation_probability_at(target_timestamp) -> float | None:
+    """Open-Meteo's own NWP-based rain-probability forecast (%) for a
+    specific future hour -- brief: "Precipitation (mm and rain
+    probability)". There's no historical ground truth for "probability" to
+    train our own model against (it's inherently a forecast-model output,
+    not an observable fact, unlike every other raw field this project
+    backfills), so this passes through Open-Meteo's own forecast at
+    inference time instead of training one. The mm amount is still our own
+    trained 24h-ahead forecast (agents/model_registry.py); this is a
+    complementary, independently-sourced number for the same metric.
+    Returns None (never raises) if the target hour falls outside
+    Open-Meteo's forecast horizon or the call fails -- same "never take
+    down the run" contract as the OpenWeather secondary source."""
+    params = {
+        "latitude": CITY.latitude,
+        "longitude": CITY.longitude,
+        "hourly": "precipitation_probability",
+        "forecast_days": 3,
+        "timezone": "UTC",
+    }
+    try:
+        resp = _get_with_retries(OPEN_METEO_WEATHER_URL, params)
+    except requests.RequestException:
+        return None
+    hourly = resp.json()["hourly"]
+    target_str = target_timestamp.strftime("%Y-%m-%dT%H:00")
+    try:
+        idx = hourly["time"].index(target_str)
+    except ValueError:
+        return None
+    return hourly["precipitation_probability"][idx]
+
+
 def fetch_openweather_current() -> dict | None:
     """Secondary source. Returns None (never raises) if no API key is
     configured yet, or if the call fails for any reason — a missing

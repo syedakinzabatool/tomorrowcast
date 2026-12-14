@@ -5,6 +5,7 @@ import MetricCard from "./components/MetricCard";
 import WeatherReportCard from "./components/WeatherReportCard";
 import AlertsPanel from "./components/AlertsPanel";
 import DriftPanel from "./components/DriftPanel";
+import AgentCallLogPanel from "./components/AgentCallLogPanel";
 import ModelMetricsSection from "./components/ModelMetricsSection";
 import ShapSection from "./components/ShapSection";
 import EdaSection from "./components/EdaSection";
@@ -17,6 +18,7 @@ export default function App() {
   const [report, setReport] = useState(null);
   const [alerts, setAlerts] = useState(null);
   const [drift, setDrift] = useState(null);
+  const [agentActivity, setAgentActivity] = useState(null);
   const [modelMetrics, setModelMetrics] = useState(null);
   const [shapNotes, setShapNotes] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -29,13 +31,15 @@ export default function App() {
       loadData("drift"),
       loadData("model_metrics"),
       loadData("shap/notes"),
-    ]).then(([f, r, a, d, mm, sn]) => {
+      loadData("agent_activity"),
+    ]).then(([f, r, a, d, mm, sn, aa]) => {
       setForecast(f);
       setReport(r);
       setAlerts(a);
       setDrift(d);
       setModelMetrics(mm);
       setShapNotes(sn);
+      setAgentActivity(aa);
       setLoaded(true);
     });
   }, []);
@@ -77,6 +81,7 @@ export default function App() {
             <>
               <AlertsPanel alerts={alerts} />
               <DriftPanel drift={drift} />
+              <AgentCallLogPanel activity={agentActivity} />
             </>
           )}
 

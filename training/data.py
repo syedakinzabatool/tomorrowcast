@@ -13,11 +13,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from common.config import METRICS
+from common.config import EXTRA_TARGETS, METRICS
 from common.hopsworks_client import get_feature_store
 
 FEATURE_VIEW_NAME = "lahore_training_view"
-FEATURE_VIEW_VERSION = 1
+# v2: joins against lahore_targets v2 (adds target_wind_direction, and is
+# kept current by ingestion.backfill.refresh_targets() instead of frozen
+# at the one-time backfill's end date). See ingestion/backfill.py.
+FEATURE_VIEW_VERSION = 2
+ALL_TARGETS = METRICS + EXTRA_TARGETS
 
 # Hopsworks' free-tier Query Service is slow (~2.5 min/call) and we don't
 # want three separate model-family scripts each re-querying it. Fetch once,
@@ -59,8 +63,8 @@ def _split_X_y(X: pd.DataFrame, y: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
     combined = X.join(y)
     combined = combined[combined["target_available"].fillna(False)].copy()
     combined = combined.sort_values("timestamp").reset_index(drop=True)
-    X_clean = combined.drop(columns=["target_available"] + [f"target_{m}" for m in METRICS])
-    y_clean = combined[[f"target_{m}" for m in METRICS]]
+    X_clean = combined.drop(columns=["target_available"] + [f"target_{m}" for m in ALL_TARGETS])
+    y_clean = combined[[f"target_{m}" for m in ALL_TARGETS]]
     return X_clean, y_clean
 
 

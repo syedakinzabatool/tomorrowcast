@@ -36,10 +36,13 @@ class AgentState(TypedDict, total=False):
     triggered: list
     alerts: dict
     alert_providers: dict
+    alert_calls: list
     new_alert: bool
     force_report: bool
     report: str
     report_provider: str
+    report_latency_ms: float
+    report_status: str
     drift_triggered: list
     drift_dispatched: bool
     drift_results: dict
@@ -60,6 +63,7 @@ def _alert_node(state: AgentState) -> dict:
     return {
         "triggered": result["triggered"], "alerts": result["alerts"],
         "alert_providers": result["providers"], "new_alert": result["new_alert"],
+        "alert_calls": result["calls"],
     }
 
 
@@ -73,7 +77,10 @@ def _drift_node(state: AgentState) -> dict:
 
 def _weather_report_node(state: AgentState) -> dict:
     result = weather_report.run(state["forecasts"], state["target_timestamp"], state.get("alerts"))
-    return {"report": result["report"], "report_provider": result["provider"]}
+    return {
+        "report": result["report"], "report_provider": result["provider"],
+        "report_latency_ms": result["latency_ms"], "report_status": result["status"],
+    }
 
 
 def _route_after_drift(state: AgentState) -> str:

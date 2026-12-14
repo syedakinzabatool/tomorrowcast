@@ -41,6 +41,7 @@ MODELS_DIR = ARTIFACTS_DIR / "models"
 SHAP_SRC_DIR = ARTIFACTS_DIR / "shap"
 
 MAX_ALERT_HISTORY = 20
+MAX_AGENT_ACTIVITY_HISTORY = 50
 RECENT_HISTORY_HOURS = 72
 
 
@@ -93,6 +94,17 @@ def _export_forecast(state: dict) -> None:
             "model_version": result["model_version"],
             "recent": _recent_series(history, metric, cutoff) if history is not None else [],
         }
+    # Wind direction and rain probability are "wind"/"precipitation"'s
+    # second sub-component (brief: "Wind (speed and direction)",
+    # "Precipitation (mm and rain probability)") -- surfaced on those same
+    # cards rather than as 2 more top-level metric cards.
+    wd = state["forecasts"].get("wind_direction")
+    if wd is not None:
+        metrics["wind"]["direction_degrees"] = wd["value"]
+        metrics["wind"]["direction_family"] = wd["family"]
+        metrics["wind"]["direction_model_version"] = wd["model_version"]
+    metrics["precipitation"]["rain_probability_pct"] = state["forecasts"]["precipitation"].get("rain_probability_pct")
+
     _write_json(DATA_DIR / "forecast.json", {
         "generated_at": _iso(state["timestamp"]),
         "target_timestamp": _iso(state["target_timestamp"]),
@@ -146,11 +158,41 @@ def _export_alerts(state: dict) -> None:
     _write_json(path, history[:MAX_ALERT_HISTORY])
 
 
+def _export_agent_activity(state: dict) -> None:
+    """Rolling history of every real LLM call attempt this run made (Alert
+    + Weather Report -- the only 2 places common.llm.generate() is ever
+    called), built entirely from this run's in-memory state -- no extra
+    Hopsworks read, same "nothing queryable as readable text anywhere else"
+    reasoning as _export_alerts. Satisfies the brief's dashboard
+    requirement for an Agent Activity panel showing "failed agent calls",
+    which until now was only inferable indirectly from an alert's own
+    per-audience provider tag."""
+    new_entries = [
+        {"generated_at": _iso(state["timestamp"]), "agent": c["agent"], "audience": c.get("audience"),
+         "provider": c["provider"], "status": c["status"], "latency_ms": c.get("latency_ms")}
+        for c in state.get("alert_calls", [])
+    ]
+    if "report_status" in state:
+        new_entries.append({
+            "generated_at": _iso(state["timestamp"]), "agent": "weather_report", "audience": None,
+            "provider": state.get("report_provider"), "status": state["report_status"],
+            "latency_ms": state.get("report_latency_ms"),
+        })
+    if not new_entries:
+        return
+
+    path = DATA_DIR / "agent_activity.json"
+    history = _read_json(path, [])
+    history = new_entries[::-1] + history  # most recent first, same order as alerts.json
+    _write_json(path, history[:MAX_AGENT_ACTIVITY_HISTORY])
+
+
 def export_run(state: dict) -> None:
     _export_forecast(state)
     _export_drift(state)
     _export_report(state)
     _export_alerts(state)
+    _export_agent_activity(state)
     print(f"dashboard/export_data: wrote run data to {DATA_DIR}")
 
 

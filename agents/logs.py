@@ -25,6 +25,19 @@ from common.hopsworks_client import get_or_create_feature_group
 
 FG_VERSION = 1
 
+# v2 adds wind_direction_forecast/_model_family/_model_version columns.
+# Bumped rather than altering v1 in place -- v1 already has real production
+# rows under a locked schema, and Hopsworks doesn't support adding columns
+# to an existing feature group cleanly. agents/drift.py reads this same
+# version explicitly (FORECAST_LEDGER_VERSION) for its model-drift check.
+FORECAST_LEDGER_VERSION = 2
+
+# v2 adds the actual prompt/response text (brief: "Agent call log: prompt,
+# response, latency and status of every LLM call") -- v1 only ever stored
+# prompt_chars/response_chars (lengths), not the text itself. Same
+# bump-don't-alter reasoning as FORECAST_LEDGER_VERSION above.
+AGENT_CALL_LOG_VERSION = 2
+
 
 def _now_utc() -> pd.Timestamp:
     return pd.Timestamp(datetime.now(timezone.utc)).tz_localize(None)
@@ -33,22 +46,30 @@ def _now_utc() -> pd.Timestamp:
 def log_forecast(row: dict) -> None:
     fg = get_or_create_feature_group(
         name="forecast_ledger",
-        version=FG_VERSION,
+        version=FORECAST_LEDGER_VERSION,
         primary_key=["timestamp"],
         event_time="timestamp",
-        description="Phase 6: one row per Forecast Agent run -- 24h-ahead prediction per metric + serving model family.",
+        description="v2: one row per Forecast Agent run -- 24h-ahead prediction per metric "
+                     "(+ wind direction) + serving model family.",
     )
     fg.insert(pd.DataFrame([row]), write_options={"kafka_timeout": 30})
 
 
 def log_agent_call(
     *, agent: str, status: str, provider_used: str | None = None,
-    latency_ms: float | None = None, prompt_chars: int | None = None,
-    response_chars: int | None = None, error: str | None = None,
+    latency_ms: float | None = None, prompt: str | None = None,
+    response: str | None = None, error: str | None = None,
 ) -> None:
     """status: "success" (LLM answered), "template" (both LLMs failed,
     deterministic fallback used), or "skipped" (no LLM call was needed,
     e.g. no hazard crossed threshold this run).
+
+    v2: stores the actual prompt/response text (brief: "Agent call log:
+    prompt, response, latency and status of every LLM call"), not just
+    their lengths -- both are our own hardcoded system prompts plus
+    forecast numbers, or the LLM's alert/report prose, so there's no
+    credential/secret risk in logging them verbatim (unlike the exception-
+    message leak this project hit once before, see PLAN.md Phase 6).
 
     Optional args default to "not applicable" placeholders (empty string /
     NaN), never None: on a brand-new feature group, the first-ever insert
@@ -64,16 +85,17 @@ def log_agent_call(
         "status": status,
         "provider_used": provider_used or "",
         "latency_ms": float(latency_ms) if latency_ms is not None else float("nan"),
-        "prompt_chars": float(prompt_chars) if prompt_chars is not None else float("nan"),
-        "response_chars": float(response_chars) if response_chars is not None else float("nan"),
+        "prompt": prompt or "",
+        "response": response or "",
         "error": error or "",
     }
     fg = get_or_create_feature_group(
         name="agent_call_log",
-        version=FG_VERSION,
+        version=AGENT_CALL_LOG_VERSION,
         primary_key=["call_id"],
         event_time="timestamp",
-        description="Phase 6: every LLM call attempt (prompt/response size, latency, status) -- failed calls double as the failure log.",
+        description="v2: every LLM call attempt (full prompt/response text, latency, status) -- "
+                     "failed calls double as the failure log.",
     )
     fg.insert(pd.DataFrame([row]), write_options={"kafka_timeout": 30})
 

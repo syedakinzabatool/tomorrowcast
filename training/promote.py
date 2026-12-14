@@ -25,7 +25,9 @@ import pandas as pd
 from common.config import METRICS
 from common.hopsworks_client import get_model_registry
 from training.data import load_train_val_test
-from training.metrics import baseline_predict, score_long
+from training.metrics import baseline_predict, circular_score, from_circular_components, score_long
+
+ALL_METRICS = METRICS + ["wind_direction"]
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 METRICS_DIR = ARTIFACTS_DIR / "metrics"
@@ -47,11 +49,27 @@ REGISTRY_MODEL_NAME = "lahore_{metric}_forecaster"
 def baseline_val_r2() -> dict[str, float]:
     """Computed live from the real val split -- not the hardcoded numbers
     each training script prints for its own console output, so this is the
-    one source of truth the promotion decision actually uses."""
+    one source of truth the promotion decision actually uses. wind_direction
+    isn't in METRICS/baseline_predict (circular, needs its own baseline --
+    see wind_direction_baseline_val_r2) so it's merged in separately here."""
     data = load_train_val_test()
     pred = baseline_predict(data["X_val"])
     scored = score_long(data["y_val"], pred, "baseline", "val").set_index("metric")
-    return scored["r2"].to_dict()
+    r2 = scored["r2"].to_dict()
+    r2["wind_direction"] = wind_direction_baseline_val_r2(data)
+    return r2
+
+
+def wind_direction_baseline_val_r2(data: dict[str, pd.DataFrame] | None = None) -> float:
+    """Persistence baseline for wind direction: today's wind direction as
+    the forecast for 24h from now, scored circularly. X has no plain
+    wind_direction degree column (only its sin/cos feature encoding), so
+    the "current value" is reconstructed via atan2 the same way every
+    other circular reconstruction in this project is."""
+    data = data or load_train_val_test()
+    X_val, y_val = data["X_val"], data["y_val"]
+    baseline_deg = from_circular_components(X_val["wind_direction_sin"], X_val["wind_direction_cos"])
+    return circular_score(y_val["target_wind_direction"], baseline_deg)["r2"]
 
 
 def _family_val_r2(family: str) -> dict[str, float]:
@@ -71,10 +89,14 @@ def _family_test_row(family: str, metric: str) -> dict:
 
 
 def best_candidate_per_metric() -> dict[str, dict]:
-    """For each metric, the single best-performing family on val R^2."""
+    """For each metric (including wind_direction), the single
+    best-performing family on val R^2. Works unchanged for wind_direction
+    because every family script already writes a "wind_direction" row into
+    its own metrics.csv using the exact same model-name/split/metric shape
+    as every other metric -- the r2 dict this reads from naturally includes it."""
     per_family = {f: _family_val_r2(f) for f in FAMILY_CANDIDATE}
     best = {}
-    for metric in METRICS:
+    for metric in ALL_METRICS:
         ranked = sorted(
             ((fam, r2.get(metric)) for fam, r2 in per_family.items() if metric in r2),
             key=lambda t: t[1],
@@ -105,27 +127,44 @@ def _stage_artifacts(metric: str, family: str, staging: Path) -> dict:
     Returns the metadata this family needs for a future Forecast Agent to
     actually run inference with the uploaded files."""
     staging.mkdir(parents=True, exist_ok=True)
+    circular = metric == "wind_direction"
 
     if family == "classical":
         src = MODELS_DIR / "classical"
         winners = json.loads((src / "winners.json").read_text())
         winner = winners[metric]  # "ridge" or "random_forest"
+        feature_columns = json.loads((src / "feature_columns.json").read_text())
+        if circular:
+            # Two sub-models (sin/cos components), not one -- see
+            # training/classical.py's wind-direction block.
+            shutil.copy(src / f"wind_direction_{winner}_sin.joblib", staging / "model_sin.joblib")
+            shutil.copy(src / f"wind_direction_{winner}_cos.joblib", staging / "model_cos.joblib")
+            shutil.copy(src / "imputer.joblib", staging / "imputer.joblib")
+            return {"sklearn_model": winner, "circular": True, "feature_columns": feature_columns}
         shutil.copy(src / f"{metric}_{winner}.joblib", staging / "model.joblib")
         shutil.copy(src / "imputer.joblib", staging / "imputer.joblib")
-        feature_columns = json.loads((src / "feature_columns.json").read_text())
         return {"sklearn_model": winner, "feature_columns": feature_columns}
 
     if family == "statistical":
         src = MODELS_DIR / "statistical"
+        if circular:
+            # Two SARIMAX models (sin/cos components) -- see
+            # training/statistical.py's wind-direction block.
+            shutil.copy(src / "wind_direction_sin.pkl", staging / "model_sin.pkl")
+            shutil.copy(src / "wind_direction_cos.pkl", staging / "model_cos.pkl")
+            return {"order": [1, 0, 0], "seasonal_order": [0, 1, 1, 24], "circular": True}
         shutil.copy(src / f"{metric}.pkl", staging / "model.pkl")
         return {"order": [1, 0, 0], "seasonal_order": [0, 1, 1, 24]}
 
     if family == "deep":
+        # One shared multi-output LSTM serves every metric AND wind
+        # direction (as 2 more jointly-predicted sin/cos outputs) --
+        # nothing circular-specific to do differently here.
         src = MODELS_DIR / "deep"
         shutil.copy(src / "lstm.pt", staging / "lstm.pt")
         config = json.loads((src / "config.json").read_text())
         (staging / "config.json").write_text(json.dumps(config, indent=2))
-        return {"predicts_all_metrics_jointly": True}
+        return {"predicts_all_metrics_jointly": True, "circular": circular}
 
     raise ValueError(family)
 
@@ -136,7 +175,7 @@ def promote() -> pd.DataFrame:
     mr = get_model_registry()
 
     rows = []
-    for metric in METRICS:
+    for metric in ALL_METRICS:
         cand = candidates[metric]
         family, cand_r2 = cand["family"], cand["val_r2"]
         base_r2 = baseline_r2[metric]

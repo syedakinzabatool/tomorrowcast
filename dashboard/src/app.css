@@ -87,6 +87,11 @@
   color: var(--text-secondary);
   margin-left: 4px;
 }
+.metric-direction {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
 .metric-sub {
   font-size: 0.75rem;
   color: var(--text-secondary);

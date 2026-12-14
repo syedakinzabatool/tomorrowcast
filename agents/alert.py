@@ -77,11 +77,12 @@ def run(forecasts: dict, timestamp, target_timestamp) -> dict:
     if not triggered:
         log_agent_call(agent="alert", status="skipped")
         print("Alert Agent: no thresholds crossed, no alert this run.")
-        return {"triggered": [], "alerts": {}, "new_alert": False, "providers": {}}
+        return {"triggered": [], "alerts": {}, "new_alert": False, "providers": {}, "calls": []}
 
     print(f"Alert Agent: thresholds crossed -- {triggered}")
     alerts: dict[str, str] = {}
     providers: dict[str, str] = {}  # audience -> "groq" / "gemini" / "template", for the dashboard's agent-activity view
+    calls: list[dict] = []  # one entry per LLM call attempt, for the dashboard's failed-calls view
     for audience in AUDIENCES:
         relevant = [(m, lvl) for m, lvl in triggered if audience in AUDIENCE_RELEVANCE.get(lvl, [])]
         if not relevant:
@@ -93,22 +94,26 @@ def run(forecasts: dict, timestamp, target_timestamp) -> dict:
         try:
             text, provider = generate(prompt, system)
             latency_ms = (time.time() - t0) * 1000
+            status = "success"
             log_agent_call(
                 agent="alert", status="success", provider_used=provider,
-                latency_ms=latency_ms, prompt_chars=len(prompt), response_chars=len(text),
+                latency_ms=latency_ms, prompt=prompt, response=text,
             )
         except LLMUnavailable as exc:
             latency_ms = (time.time() - t0) * 1000
             text = _template_alert(audience, relevant)
             provider = "template"
+            status = "template"
             log_agent_call(
                 agent="alert", status="template", latency_ms=latency_ms,
-                prompt_chars=len(prompt), response_chars=len(text), error=str(exc),
+                prompt=prompt, response=text, error=str(exc),
             )
         alerts[audience] = text
         providers[audience] = provider
+        calls.append({"agent": "alert", "audience": audience, "provider": provider,
+                       "status": status, "latency_ms": latency_ms})
 
-    return {"triggered": triggered, "alerts": alerts, "new_alert": True, "providers": providers}
+    return {"triggered": triggered, "alerts": alerts, "new_alert": True, "providers": providers, "calls": calls}
 
 
 if __name__ == "__main__":

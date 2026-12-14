@@ -22,9 +22,36 @@ import torch
 from common.config import METRICS
 from common.hopsworks_client import get_model_registry
 from common.lstm_model import LSTMForecaster
+from training.metrics import from_circular_components
 from training.statistical import _hourly_series
 
 REGISTRY_MODEL_NAME = "lahore_{metric}_forecaster"
+
+ALL_FORECAST_METRICS = METRICS + ["wind_direction"]
+
+
+def _catch_up_and_forecast(model_path: Path, col: str, history: pd.DataFrame, label: str) -> float:
+    """Shared by both the plain and circular (sin/cos) statistical
+    forecast paths: load a saved SARIMAX, extend it with every real
+    observation since the model was fit, then forecast 24 steps ahead."""
+    from statsmodels.tsa.statespace.sarimax import SARIMAXResults
+
+    results = SARIMAXResults.load(str(model_path))
+    model_last_ts = results.data.dates[-1]
+    series = _hourly_series(history, col)
+    # Label-slice (`.loc`), not boolean-mask filter: boolean indexing on a
+    # DatetimeIndex drops its `.freq`, and SARIMAX's `extend()` requires
+    # the new data's index to carry a freq that continues the model's own.
+    next_ts = model_last_ts + series.index.freq
+    new_points = series.loc[next_ts:]
+    if new_points.empty:
+        raise RuntimeError(
+            f"statistical model for {label} has no newer observations to catch up on "
+            f"(model ends {model_last_ts}, history ends {series.index[-1]}); cannot forecast."
+        )
+    for i in range(len(new_points)):
+        results = results.extend(new_points.iloc[i : i + 1])
+    return float(results.get_forecast(steps=24).predicted_mean.iloc[-1])
 
 
 def _download_latest(mr, metric: str) -> Path:
@@ -37,40 +64,33 @@ def _download_latest(mr, metric: str) -> Path:
 def _forecast_classical(model_dir: Path, metric: str, history: pd.DataFrame) -> float:
     meta = json.loads((model_dir / "metadata.json").read_text())
     feature_columns = meta["feature_columns"]
-    model = joblib.load(model_dir / "model.joblib")
     imputer = joblib.load(model_dir / "imputer.joblib")
 
     latest = history.iloc[[-1]][feature_columns]
     imputed = pd.DataFrame(imputer.transform(latest), columns=feature_columns)
+
+    if meta.get("circular"):
+        model_sin = joblib.load(model_dir / "model_sin.joblib")
+        model_cos = joblib.load(model_dir / "model_cos.joblib")
+        sin_pred = model_sin.predict(imputed)[0]
+        cos_pred = model_cos.predict(imputed)[0]
+        return float(from_circular_components(sin_pred, cos_pred))
+
+    model = joblib.load(model_dir / "model.joblib")
     return float(model.predict(imputed)[0])
 
 
 def _forecast_statistical(model_dir: Path, metric: str, history: pd.DataFrame) -> float:
-    from statsmodels.tsa.statespace.sarimax import SARIMAXResults
-
-    results = SARIMAXResults.load(str(model_dir / "model.pkl"))
-    model_last_ts = results.data.dates[-1]
-
-    col = f"{metric}_value"
-    series = _hourly_series(history, col)
-    # Label-slice (`.loc`), not boolean-mask filter: boolean indexing on a
-    # DatetimeIndex drops its `.freq`, and SARIMAX's `extend()` requires
-    # the new data's index to carry a freq that continues the model's own
-    # -- `.loc` slicing preserves it since the result is still a
-    # contiguous range of the original regular index.
-    next_ts = model_last_ts + series.index.freq
-    new_points = series.loc[next_ts:]
-    if new_points.empty:
-        raise RuntimeError(
-            f"statistical model for {metric} has no newer observations to catch up on "
-            f"(model ends {model_last_ts}, history ends {series.index[-1]}); cannot forecast."
-        )
-    for i in range(len(new_points)):
-        results = results.extend(new_points.iloc[i : i + 1])
-    return float(results.get_forecast(steps=24).predicted_mean.iloc[-1])
+    meta = json.loads((model_dir / "metadata.json").read_text())
+    if meta.get("circular"):
+        sin_pred = _catch_up_and_forecast(model_dir / "model_sin.pkl", "wind_direction_sin", history, f"{metric} (sin)")
+        cos_pred = _catch_up_and_forecast(model_dir / "model_cos.pkl", "wind_direction_cos", history, f"{metric} (cos)")
+        return float(from_circular_components(sin_pred, cos_pred))
+    return _catch_up_and_forecast(model_dir / "model.pkl", f"{metric}_value", history, metric)
 
 
 def _forecast_deep(model_dir: Path, metric: str, history: pd.DataFrame) -> float:
+    meta = json.loads((model_dir / "metadata.json").read_text())
     config = json.loads((model_dir / "config.json").read_text())
     feature_columns = config["feature_columns"]
     target_columns = config["target_columns"]
@@ -104,6 +124,11 @@ def _forecast_deep(model_dir: Path, metric: str, history: pd.DataFrame) -> float
         pred_scaled = model(x).numpy()[0]
     pred_raw = pred_scaled * target_std + target_mean
 
+    if meta.get("circular"):
+        idx_sin = target_columns.index("target_wind_direction_sin")
+        idx_cos = target_columns.index("target_wind_direction_cos")
+        return float(from_circular_components(pred_raw[idx_sin], pred_raw[idx_cos]))
+
     idx = target_columns.index(f"target_{metric}")
     return float(pred_raw[idx])
 
@@ -130,7 +155,7 @@ def forecast_metric(mr, metric: str, history: pd.DataFrame) -> dict:
 
 def forecast_all(history: pd.DataFrame) -> dict[str, dict]:
     mr = get_model_registry()
-    return {metric: forecast_metric(mr, metric, history) for metric in METRICS}
+    return {metric: forecast_metric(mr, metric, history) for metric in ALL_FORECAST_METRICS}
 
 
 def get_promoted_metadata(mr, metric: str) -> dict:
