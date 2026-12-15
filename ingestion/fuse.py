@@ -40,7 +40,18 @@ def fuse_observation(
     hours_since_last: float | None,
 ) -> dict:
     fused: dict = {"timestamp": pd.Timestamp(weather["timestamp"])}
-    merged_primary = {**weather, **air_quality}
+
+    # weather and air_quality are fetched from two independent Open-Meteo
+    # endpoints, each picking its own "latest complete hour" -- they are
+    # not guaranteed to agree. Only merge air_quality's fields in if its
+    # timestamp actually matches weather's; otherwise treat them as missing
+    # for this hour rather than silently attributing a different hour's AQI
+    # reading to this one (same never-silently-guess rule as every other
+    # field here).
+    if pd.Timestamp(air_quality["timestamp"]) == fused["timestamp"]:
+        merged_primary = {**weather, **air_quality}
+    else:
+        merged_primary = dict(weather)
 
     for field in FUSED_FIELDS:
         value = merged_primary.get(field)

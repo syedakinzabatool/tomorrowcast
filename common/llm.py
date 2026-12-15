@@ -59,7 +59,10 @@ def _call_groq(prompt: str, system: str) -> str:
         timeout=_TIMEOUT_SECONDS,
     )
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"].strip()
+    text = resp.json()["choices"][0]["message"]["content"].strip()
+    if not text:
+        raise RuntimeError("Groq returned an empty response")
+    return text
 
 
 def _call_gemini(prompt: str, system: str) -> str:
@@ -84,7 +87,10 @@ def _call_gemini(prompt: str, system: str) -> str:
     )
     if not resp.ok:
         raise RuntimeError(f"{resp.status_code} {resp.reason} from Gemini: {resp.text[:200]}")
-    return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    if not text:
+        raise RuntimeError("Gemini returned an empty response")
+    return text
 
 
 def generate(prompt: str, system: str = "") -> tuple[str, str]:

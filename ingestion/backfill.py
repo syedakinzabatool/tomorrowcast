@@ -310,6 +310,21 @@ def engineer_history_features(fused: pd.DataFrame) -> pd.DataFrame:
     return features
 
 
+def _target_at_horizon(timestamps: pd.Series, values: pd.Series) -> np.ndarray:
+    """Look up each row's value exactly TARGET_HORIZON_HOURS later, BY
+    TIMESTAMP rather than by row position. A positional .shift(-24) assumes
+    every row is exactly one hour after the previous one; if the series has
+    a gap (a missed ingestion hour, a backfill seam), the row 24 *positions*
+    away is no longer 24 *hours* away, and a positional shift would silently
+    mislabel whatever value happens to sit there as the 24h-ahead target.
+    Looking up by timestamp instead returns NaN (correctly) whenever no row
+    exists at exactly timestamp + 24h.
+    """
+    indexed = pd.Series(values.to_numpy(), index=pd.DatetimeIndex(timestamps))
+    target_at = pd.DatetimeIndex(timestamps) + pd.Timedelta(hours=TARGET_HORIZON_HOURS)
+    return indexed.reindex(target_at).to_numpy()
+
+
 def build_targets(fused: pd.DataFrame) -> pd.DataFrame:
     """target_<metric>[t] = raw observation of that metric at t+24h. The
     newest TARGET_HORIZON_HOURS rows have no future observation yet within
@@ -325,8 +340,8 @@ def build_targets(fused: pd.DataFrame) -> pd.DataFrame:
     targets = pd.DataFrame({"timestamp": fused["timestamp"]})
     for metric in METRICS:
         field = METRIC_TO_RAW_FIELD[metric]
-        targets[f"target_{metric}"] = fused[field].astype(float).shift(-TARGET_HORIZON_HOURS)
-    targets["target_wind_direction"] = fused["wind_direction"].astype(float).shift(-TARGET_HORIZON_HOURS)
+        targets[f"target_{metric}"] = _target_at_horizon(fused["timestamp"], fused[field].astype(float))
+    targets["target_wind_direction"] = _target_at_horizon(fused["timestamp"], fused["wind_direction"].astype(float))
 
     last_available_ts = fused["timestamp"].max() - pd.Timedelta(hours=TARGET_HORIZON_HOURS)
     targets["target_available"] = fused["timestamp"] <= last_available_ts
@@ -418,12 +433,14 @@ def build_targets_from_features(history: pd.DataFrame) -> pd.DataFrame:
     history = history.sort_values("timestamp").reset_index(drop=True)
     targets = pd.DataFrame({"timestamp": history["timestamp"]})
     for metric in METRICS:
-        targets[f"target_{metric}"] = history[f"{metric}_value"].astype(float).shift(-TARGET_HORIZON_HOURS)
+        targets[f"target_{metric}"] = _target_at_horizon(
+            history["timestamp"], history[f"{metric}_value"].astype(float)
+        )
 
     wind_dir_deg = np.degrees(
         np.arctan2(history["wind_direction_sin"], history["wind_direction_cos"])
     ) % 360
-    targets["target_wind_direction"] = wind_dir_deg.shift(-TARGET_HORIZON_HOURS)
+    targets["target_wind_direction"] = _target_at_horizon(history["timestamp"], wind_dir_deg)
 
     last_available_ts = history["timestamp"].max() - pd.Timedelta(hours=TARGET_HORIZON_HOURS)
     targets["target_available"] = history["timestamp"] <= last_available_ts

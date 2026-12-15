@@ -12,6 +12,7 @@ loading metric A's model never depends on metric B's.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import joblib
@@ -28,6 +29,34 @@ from training.statistical import _hourly_series
 REGISTRY_MODEL_NAME = "lahore_{metric}_forecaster"
 
 ALL_FORECAST_METRICS = METRICS + ["wind_direction"]
+
+# Physically-possible range per metric (Lahore, generous margins -- these
+# exist only to catch a clearly-broken prediction, e.g. a -500% humidity,
+# not to second-guess a genuinely extreme but real forecast). wind_direction
+# is excluded: from_circular_components already wraps it into [0, 360) by
+# construction, so it can never be out of range.
+_DOMAIN_BOUNDS = {
+    "aqi": (0.0, 500.0),
+    "temperature": (-10.0, 55.0),
+    "precipitation": (0.0, 500.0),
+    "humidity": (0.0, 100.0),
+    "uv_index": (0.0, 20.0),
+    "wind": (0.0, 150.0),
+}
+
+
+def _validate_domain(metric: str, value: float) -> tuple[float, str | None]:
+    """Never raises: an out-of-domain or non-finite prediction is replaced
+    with NaN so it reads as explicitly "no valid forecast" rather than a
+    silently wrong number -- same "never hard-fail, always flag" philosophy
+    already used throughout this project (common/llm.py's fallback chain,
+    ingestion's missing-source handling)."""
+    if not math.isfinite(value):
+        return float("nan"), f"{metric} prediction was not finite: {value!r}"
+    lo, hi = _DOMAIN_BOUNDS.get(metric, (-math.inf, math.inf))
+    if not (lo <= value <= hi):
+        return float("nan"), f"{metric} prediction {value:.2f} outside plausible range [{lo}, {hi}]"
+    return value, None
 
 
 def _catch_up_and_forecast(model_path: Path, col: str, history: pd.DataFrame, label: str) -> float:
@@ -141,21 +170,34 @@ _FORECASTERS = {
 
 
 def forecast_metric(mr, metric: str, history: pd.DataFrame) -> dict:
-    """Returns {"value": float, "family": str, "model_version": int}."""
-    model = mr.get_model(REGISTRY_MODEL_NAME.format(metric=metric))
-    if model is None:
-        raise RuntimeError(f"No promoted model found for metric={metric!r}.")
-    model_dir = Path(model.download())
-    meta = json.loads((model_dir / "metadata.json").read_text())
-    family = meta["family"]
+    """Returns {"value": float, "family": str, "model_version": int, "error": str | None}.
+    Never raises: a problem with one metric alone (no promoted model yet, a
+    feature column missing from `history`, a corrupt artifact, an
+    out-of-domain prediction) must not take down every other metric's
+    forecast in the same run -- see forecast_all(), a dict comprehension
+    over every metric that depends on this never raising."""
+    try:
+        model = mr.get_model(REGISTRY_MODEL_NAME.format(metric=metric))
+        if model is None:
+            raise RuntimeError(f"No promoted model found for metric={metric!r}.")
+        model_dir = Path(model.download())
+        meta = json.loads((model_dir / "metadata.json").read_text())
+        family = meta["family"]
+        value = _FORECASTERS[family](model_dir, metric, history)
+    except Exception as exc:
+        return {"value": float("nan"), "family": "unavailable", "model_version": -1, "error": str(exc)}
 
-    value = _FORECASTERS[family](model_dir, metric, history)
-    return {"value": value, "family": family, "model_version": model.version}
+    validated_value, domain_error = _validate_domain(metric, value)
+    return {"value": validated_value, "family": family, "model_version": model.version, "error": domain_error}
 
 
 def forecast_all(history: pd.DataFrame) -> dict[str, dict]:
     mr = get_model_registry()
-    return {metric: forecast_metric(mr, metric, history) for metric in ALL_FORECAST_METRICS}
+    results = {metric: forecast_metric(mr, metric, history) for metric in ALL_FORECAST_METRICS}
+    for metric, result in results.items():
+        if result["error"]:
+            print(f"Forecast Agent: {metric} forecast unavailable -- {result['error']}")
+    return results
 
 
 def get_promoted_metadata(mr, metric: str) -> dict:

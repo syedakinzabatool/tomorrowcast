@@ -1,0 +1,45 @@
+name: CI tests
+
+# Runs the pytest suite under tests/ on every push and pull request to
+# main. Added after a QA pass found this project had three production
+# automation workflows (hourly/daily/pages) but nothing that actually ran
+# its tests anywhere -- a broken change could merge with zero automated
+# signal. Deliberately excludes tests/dashboard/: those scripts drive
+# headless Chrome against the real live production URL and are meant for
+# an occasional manual QA pass, not every single push.
+#
+# No secrets are used here on purpose: every test under tests/unit,
+# tests/ml, tests/agents, and tests/security mocks Hopsworks/LLM/network
+# calls rather than hitting them live (see each package's own docstrings),
+# so this workflow is safe to run on an external contributor's pull
+# request too, without exposing any repo secret to it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run test suite
+        run: python -m pytest tests/unit tests/ml tests/agents tests/security -v

@@ -22,3 +22,7 @@ torch
 # dependency) keeps this in line with ingestion/sources.py's direct-call style.
 langgraph
 scipy
+
+# QA test suite (tests/) -- dev-only, not needed in GitHub Actions runners
+pytest
+pytest-cov

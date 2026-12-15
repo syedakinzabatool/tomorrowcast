@@ -91,7 +91,9 @@ export default function MetricCard({ metric, data }) {
           </ResponsiveContainer>
         </div>
       )}
-      <div className="metric-sub metric-sub-faint">last {series.length}h of observed values</div>
+      {/* Points are whatever's in the exported history, not guaranteed 1h apart
+          (hourly runs are best-effort, see PLAN.md) -- label the count, not an hour span. */}
+      <div className="metric-sub metric-sub-faint">last {series.length} observed readings</div>
     </motion.div>
   );
 }

@@ -1,0 +1,81 @@
+[
+  {
+    "step": "initial load",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  },
+  {
+    "step": "after reload #1",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  },
+  {
+    "step": "after reload #2",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  },
+  {
+    "step": "clicked Agent Activity (no URL push expected -- SPA has no router)",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Agent Activity",
+    "metricCardCount": 0,
+    "sidebarNavItemCount": 4,
+    "h1": "Agent Activity"
+  },
+  {
+    "step": "after browser back()",
+    "urlBefore": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "url": "about:blank",
+    "metricCardCount": 0,
+    "sidebarNavItemCount": 0
+  },
+  {
+    "step": "after browser forward()",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  },
+  {
+    "step": "revisit Overview",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  },
+  {
+    "step": "revisit Model Performance",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Model Performance",
+    "metricCardCount": 0,
+    "sidebarNavItemCount": 4,
+    "h1": "Model Performance"
+  },
+  {
+    "step": "revisit EDA",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "EDA",
+    "metricCardCount": 0,
+    "sidebarNavItemCount": 4,
+    "h1": "EDA"
+  },
+  {
+    "step": "revisit Overview",
+    "url": "https://syedakinzabatool.github.io/tomorrowcast/",
+    "activeTab": "Overview",
+    "metricCardCount": 6,
+    "sidebarNavItemCount": 4,
+    "h1": "Overview"
+  }
+]

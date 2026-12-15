@@ -29,35 +29,37 @@ export default function AgentCallLogPanel({ activity }) {
       {!activity || activity.length === 0 ? (
         <p className="muted">No LLM calls logged yet -- Alert/Weather Report/Drift only call out when they have something to say.</p>
       ) : (
-        <table className="drift-table">
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>Agent</th>
-              <th>Audience</th>
-              <th>Provider</th>
-              <th>Latency</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {activity.map((c, i) => (
-              <motion.tr
-                key={c.generated_at + i}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.2, delay: Math.min(i, 10) * 0.025 }}
-              >
-                <td title={formatDateTime(c.generated_at)}>{formatRelative(c.generated_at)}</td>
-                <td>{AGENT_LABEL[c.agent] || c.agent}</td>
-                <td>{c.audience ? c.audience.replace(/_/g, " ") : "—"}</td>
-                <td>{c.provider || "—"}</td>
-                <td>{c.latency_ms != null ? `${Math.round(c.latency_ms)}ms` : "—"}</td>
-                <td><StatusCell status={c.status} /></td>
-              </motion.tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="drift-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Agent</th>
+                <th>Audience</th>
+                <th>Provider</th>
+                <th>Latency</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activity.map((c, i) => (
+                <motion.tr
+                  key={c.generated_at + i}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2, delay: Math.min(i, 10) * 0.025 }}
+                >
+                  <td title={formatDateTime(c.generated_at)}>{formatRelative(c.generated_at)}</td>
+                  <td>{AGENT_LABEL[c.agent] || c.agent}</td>
+                  <td>{c.audience ? c.audience.replace(/_/g, " ") : "—"}</td>
+                  <td>{c.provider || "—"}</td>
+                  <td>{c.latency_ms != null ? `${Math.round(c.latency_ms)}ms` : "—"}</td>
+                  <td><StatusCell status={c.status} /></td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

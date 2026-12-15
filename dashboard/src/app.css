@@ -251,9 +251,9 @@
   white-space: nowrap;
   color: var(--fill-ink);
 }
-.status-good { background: var(--status-good); }
-.status-warning { background: var(--status-warning); color: var(--status-ink-on-warning); }
-.status-serious { background: var(--status-serious); }
+.status-good { background: var(--status-good); color: var(--status-ink-dark); }
+.status-warning { background: var(--status-warning); color: var(--status-ink-dark); }
+.status-serious { background: var(--status-serious); color: var(--status-ink-dark); }
 .status-critical { background: var(--status-critical); }
 
 .report-text {
@@ -325,6 +325,9 @@
   font-size: 0.85rem;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
 .drift-table {
   width: 100%;
   border-collapse: collapse;
@@ -452,6 +455,19 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
   margin-top: 6px;
+}
+.shap-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 160px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
 }
 
 .app-footer {

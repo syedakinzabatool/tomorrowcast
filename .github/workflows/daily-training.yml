@@ -15,6 +15,14 @@ on:
 permissions:
   contents: write
 
+# See hourly.yml's identical block: cancel-in-progress: false because this
+# job retrains/promotes models and pushes data commits -- a second trigger
+# (the Drift Agent's own dispatch, or a manual one) should queue, not race
+# or cancel a run that's already writing.
+concurrency:
+  group: daily-training
+  cancel-in-progress: false
+
 jobs:
   daily:
     runs-on: ubuntu-latest

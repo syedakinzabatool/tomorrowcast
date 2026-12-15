@@ -1,9 +1,38 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Microscope } from "lucide-react";
+import { Microscope, ImageOff } from "lucide-react";
 import { METRICS } from "../utils/metrics";
 
 const GRID_VARIANTS = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const ITEM_VARIANTS = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
+
+function ShapFigure({ metric, note, base }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <motion.figure className="shap-item" variants={ITEM_VARIANTS}>
+      {failed ? (
+        // An explicit "not available" state, not a silently-hidden broken
+        // image -- wind_direction has no SHAP summary yet (Section 11 of
+        // the report), and this is how that gap should actually look.
+        <div className="shap-unavailable">
+          <ImageOff size={20} aria-hidden="true" />
+          <span>SHAP summary not available</span>
+        </div>
+      ) : (
+        <img
+          src={`${base}data/shap/${metric.key}_summary.png`}
+          alt={`SHAP summary for ${metric.label}`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      )}
+      <figcaption>
+        <strong>{metric.label}</strong>
+        <p>{note || "No note recorded yet."}</p>
+      </figcaption>
+    </motion.figure>
+  );
+}
 
 export default function ShapSection({ notes }) {
   const base = import.meta.env.BASE_URL;
@@ -22,18 +51,7 @@ export default function ShapSection({ notes }) {
           sidesteps that whole class of bug. */}
       <motion.div className="shap-grid" variants={GRID_VARIANTS} initial="hidden" animate="show">
         {METRICS.map((m) => (
-          <motion.figure key={m.key} className="shap-item" variants={ITEM_VARIANTS}>
-            <img
-              src={`${base}data/shap/${m.key}_summary.png`}
-              alt={`SHAP summary for ${m.label}`}
-              loading="lazy"
-              onError={(e) => { e.currentTarget.style.display = "none"; }}
-            />
-            <figcaption>
-              <strong>{m.label}</strong>
-              <p>{notes?.[m.key] || "No note recorded yet."}</p>
-            </figcaption>
-          </motion.figure>
+          <ShapFigure key={m.key} metric={m} note={notes?.[m.key]} base={base} />
         ))}
       </motion.div>
     </div>

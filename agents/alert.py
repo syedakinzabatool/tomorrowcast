@@ -12,6 +12,7 @@ forecast agents.forecast.run() produces when invoked standalone).
 """
 from __future__ import annotations
 
+import math
 import sys
 import time
 
@@ -69,15 +70,27 @@ def _build_prompt(triggered: list[tuple[str, str]], forecasts: dict, target_time
 
 def run(forecasts: dict, timestamp, target_timestamp) -> dict:
     triggered = []
+    unavailable = []
     for metric, result in forecasts.items():
-        level = classify_metric(metric, result["value"])
+        value = result["value"]
+        if not math.isfinite(value):
+            # NaN compares False against every threshold, so without this
+            # check a forecast failure would silently read as "no hazard"
+            # -- indistinguishable from an actually-safe reading. Record it
+            # explicitly instead of letting it fall through unevaluated.
+            unavailable.append(metric)
+            continue
+        level = classify_metric(metric, value)
         if level is not None:
             triggered.append((metric, level))
+
+    if unavailable:
+        print(f"Alert Agent: {unavailable} had no valid forecast this run -- not evaluated, not treated as safe.")
 
     if not triggered:
         log_agent_call(agent="alert", status="skipped")
         print("Alert Agent: no thresholds crossed, no alert this run.")
-        return {"triggered": [], "alerts": {}, "new_alert": False, "providers": {}, "calls": []}
+        return {"triggered": [], "alerts": {}, "new_alert": False, "providers": {}, "calls": [], "unavailable": unavailable}
 
     print(f"Alert Agent: thresholds crossed -- {triggered}")
     alerts: dict[str, str] = {}
@@ -113,7 +126,7 @@ def run(forecasts: dict, timestamp, target_timestamp) -> dict:
         calls.append({"agent": "alert", "audience": audience, "provider": provider,
                        "status": status, "latency_ms": latency_ms})
 
-    return {"triggered": triggered, "alerts": alerts, "new_alert": True, "providers": providers, "calls": calls}
+    return {"triggered": triggered, "alerts": alerts, "new_alert": True, "providers": providers, "calls": calls, "unavailable": unavailable}
 
 
 if __name__ == "__main__":

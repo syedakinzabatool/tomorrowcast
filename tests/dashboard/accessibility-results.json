@@ -1,0 +1,344 @@
+{
+  "results": {
+    "light": {
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item active",
+          "text": "Overview",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Agent Activity",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Model Performance",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "EDA",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "A",
+          "cls": "sidebar-footer-link",
+          "text": "source",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        null,
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item active",
+          "text": "Overview",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Agent Activity",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(16, 16, 16)",
+          "boxShadow": "none",
+          "visibleRect": true
+        }
+      ],
+      "ariaCurrent": "Overview",
+      "imgAlt": [],
+      "colorSamples": {
+        "bodyText": {
+          "fg": "rgb(25, 25, 25)",
+          "bg": "rgb(249, 249, 249)"
+        },
+        "mutedText": {
+          "fg": "rgb(102, 102, 102)",
+          "bg": "rgb(255, 255, 255)"
+        },
+        "statusGoodBadge": {
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(10, 172, 35)"
+        },
+        "statusWarningBadge": null,
+        "statusSeriousBadge": {
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(241, 138, 89)"
+        },
+        "statusCriticalBadge": null,
+        "sidebarActiveLabel": {
+          "fg": "rgb(25, 25, 25)",
+          "bg": "rgb(255, 255, 255)"
+        },
+        "reportText": {
+          "fg": "rgb(25, 25, 25)",
+          "bg": "rgb(255, 255, 255)"
+        }
+      },
+      "badgeStructure": [
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-serious"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        }
+      ]
+    },
+    "dark": {
+      "tabSequence": [
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item active",
+          "text": "Overview",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Agent Activity",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Model Performance",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "EDA",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "A",
+          "cls": "sidebar-footer-link",
+          "text": "source",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        null,
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item active",
+          "text": "Overview",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "sidebar-nav-item",
+          "text": "Agent Activity",
+          "outlineStyle": "auto",
+          "outlineWidth": "1px",
+          "outlineColor": "rgb(238, 238, 238)",
+          "boxShadow": "none",
+          "visibleRect": true
+        }
+      ],
+      "ariaCurrent": "Overview",
+      "imgAlt": [],
+      "colorSamples": {
+        "bodyText": {
+          "fg": "rgb(239, 239, 239)",
+          "bg": "rgb(11, 11, 11)"
+        },
+        "mutedText": {
+          "fg": "rgb(156, 156, 156)",
+          "bg": "rgb(25, 25, 25)"
+        },
+        "statusGoodBadge": {
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(10, 172, 35)"
+        },
+        "statusWarningBadge": null,
+        "statusSeriousBadge": {
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(241, 138, 89)"
+        },
+        "statusCriticalBadge": null,
+        "sidebarActiveLabel": {
+          "fg": "rgb(239, 239, 239)",
+          "bg": "rgb(25, 25, 25)"
+        },
+        "reportText": {
+          "fg": "rgb(239, 239, 239)",
+          "bg": "rgb(25, 25, 25)"
+        }
+      },
+      "badgeStructure": [
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-serious"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        },
+        {
+          "hasSvgIcon": true,
+          "hasTextLabel": true,
+          "className": "status-badge status-good"
+        }
+      ]
+    }
+  },
+  "contrastReport": {
+    "light": {
+      "bodyText": {
+        "fg": "rgb(25, 25, 25)",
+        "bg": "rgb(249, 249, 249)",
+        "ratio": 16.7
+      },
+      "mutedText": {
+        "fg": "rgb(102, 102, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 5.74
+      },
+      "statusGoodBadge": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(10, 172, 35)",
+        "ratio": 3.03
+      },
+      "statusSeriousBadge": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(241, 138, 89)",
+        "ratio": 2.46
+      },
+      "sidebarActiveLabel": {
+        "fg": "rgb(25, 25, 25)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 17.58
+      },
+      "reportText": {
+        "fg": "rgb(25, 25, 25)",
+        "bg": "rgb(255, 255, 255)",
+        "ratio": 17.58
+      }
+    },
+    "dark": {
+      "bodyText": {
+        "fg": "rgb(239, 239, 239)",
+        "bg": "rgb(11, 11, 11)",
+        "ratio": 17.12
+      },
+      "mutedText": {
+        "fg": "rgb(156, 156, 156)",
+        "bg": "rgb(25, 25, 25)",
+        "ratio": 6.4
+      },
+      "statusGoodBadge": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(10, 172, 35)",
+        "ratio": 3.03
+      },
+      "statusSeriousBadge": {
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(241, 138, 89)",
+        "ratio": 2.46
+      },
+      "sidebarActiveLabel": {
+        "fg": "rgb(239, 239, 239)",
+        "bg": "rgb(25, 25, 25)",
+        "ratio": 15.29
+      },
+      "reportText": {
+        "fg": "rgb(239, 239, 239)",
+        "bg": "rgb(25, 25, 25)",
+        "ratio": 15.29
+      }
+    }
+  }
+}

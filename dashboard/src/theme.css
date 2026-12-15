@@ -27,8 +27,13 @@
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-serious: #f18a59;
-  --status-critical: #dc3c3d;
-  --status-ink-on-warning: #0b0b0b;
+  /* WCAG AA fix: dc3c3d was 4.41:1 vs white text (below the 4.5:1 floor);
+     this is a 1-4 unit per-channel nudge, not a palette redesign. */
+  --status-critical: #db3839;
+  /* Dark ink for badges whose background is too light for white text to
+     clear 4.5:1 (status-good 6.5:1, status-serious 7.99:1, status-warning
+     10.84:1 against this ink; status-critical stays on white -- see above). */
+  --status-ink-dark: #0b0b0b;
 
   --fill-ink: #ffffff;
   --fill-ink-on-yellow: #0b0b0b;

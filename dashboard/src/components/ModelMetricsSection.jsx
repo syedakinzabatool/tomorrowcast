@@ -69,31 +69,33 @@ function MetricChart({ metric, entry }) {
 
 function MetricsTable({ metrics }) {
   return (
-    <table className="drift-table">
-      <thead>
-        <tr>
-          <th>Metric</th>
-          {MODEL_ORDER.map((k) => <th key={k}>{MODEL_META[k].label}</th>)}
-          <th>Winner</th>
-        </tr>
-      </thead>
-      <tbody>
-        {MODEL_PERFORMANCE_METRICS.map((m) => {
-          const entry = metrics[m.key];
-          if (!entry) return null;
-          const winnerKey = FAMILY_TO_MODEL_KEY[entry.winner_family] || "baseline";
-          return (
-            <tr key={m.key}>
-              <td>{m.label}</td>
-              {MODEL_ORDER.map((k) => (
-                <td key={k}>{entry.models[k]?.val ? entry.models[k].val.r2.toFixed(3) : "—"}</td>
-              ))}
-              <td>{MODEL_META[winnerKey].label}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <div className="table-scroll">
+      <table className="drift-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            {MODEL_ORDER.map((k) => <th key={k}>{MODEL_META[k].label}</th>)}
+            <th>Winner</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MODEL_PERFORMANCE_METRICS.map((m) => {
+            const entry = metrics[m.key];
+            if (!entry) return null;
+            const winnerKey = FAMILY_TO_MODEL_KEY[entry.winner_family] || "baseline";
+            return (
+              <tr key={m.key}>
+                <td>{m.label}</td>
+                {MODEL_ORDER.map((k) => (
+                  <td key={k}>{entry.models[k]?.val ? entry.models[k].val.r2.toFixed(3) : "—"}</td>
+                ))}
+                <td>{MODEL_META[winnerKey].label}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

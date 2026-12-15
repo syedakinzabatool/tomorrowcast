@@ -14,6 +14,16 @@ on:
 permissions:
   contents: write
 
+# cancel-in-progress: false (not pages.yml's true) -- this job writes to
+# Hopsworks feature groups and pushes data commits; canceling it mid-run
+# risks a partial write, whereas queuing a second trigger to wait its turn
+# is always safe. Added after a QA pass found no overlap protection existed
+# at all, so a manual workflow_dispatch during a live scheduled run could
+# have raced the same writes/push.
+concurrency:
+  group: hourly-ingestion
+  cancel-in-progress: false
+
 jobs:
   hourly:
     runs-on: ubuntu-latest

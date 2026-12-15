@@ -1,0 +1,1073 @@
+{
+  "httpStatus": 200,
+  "title": "AgentWeather — Lahore",
+  "shellPresent": true,
+  "sidebarBrand": {
+    "title": "AgentWeather",
+    "sub": "Lahore, Pakistan"
+  },
+  "consoleErrorsAfterLoad": [
+    "console.error: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "inputFields": [],
+  "metricCards": [
+    {
+      "label": "Air Quality (AQI)",
+      "hero": "170.2",
+      "unit": "",
+      "direction": null,
+      "statusBadgeText": "Alert",
+      "hasIconInBadge": true,
+      "rainProb": null,
+      "lastNText": "last 6h of observed values"
+    },
+    {
+      "label": "Temperature",
+      "hero": "10.3°C",
+      "unit": "°C",
+      "direction": null,
+      "statusBadgeText": "Normal",
+      "hasIconInBadge": true,
+      "rainProb": null,
+      "lastNText": "last 6h of observed values"
+    },
+    {
+      "label": "Precipitation",
+      "hero": "0.06mm",
+      "unit": "mm",
+      "direction": null,
+      "statusBadgeText": "Normal",
+      "hasIconInBadge": true,
+      "rainProb": "0% chance of rain (Open-Meteo forecast, not our own model)",
+      "lastNText": "last 6h of observed values"
+    },
+    {
+      "label": "Humidity",
+      "hero": "81.8%",
+      "unit": "%",
+      "direction": null,
+      "statusBadgeText": "Normal",
+      "hasIconInBadge": true,
+      "rainProb": null,
+      "lastNText": "last 6h of observed values"
+    },
+    {
+      "label": "UV Index",
+      "hero": "-0.01",
+      "unit": "",
+      "direction": null,
+      "statusBadgeText": "Normal",
+      "hasIconInBadge": true,
+      "rainProb": null,
+      "lastNText": "last 6h of observed values"
+    },
+    {
+      "label": "Wind",
+      "hero": "4.3km/h303° WNW",
+      "unit": "km/h",
+      "direction": "303° WNW",
+      "statusBadgeText": "Normal",
+      "hasIconInBadge": true,
+      "rainProb": null,
+      "lastNText": "last 6h of observed values"
+    }
+  ],
+  "forecastRaw": {
+    "generated_at": "2026-12-15T10:39:06.809110",
+    "target_timestamp": "2026-12-16T10:39:06.809110",
+    "metrics": {
+      "aqi": {
+        "value": 170.17809724975302,
+        "family": "deep",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 167
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 181
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 157
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 150
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 153
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 158
+          }
+        ]
+      },
+      "temperature": {
+        "value": 10.25235341495812,
+        "family": "statistical",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 9.2
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 12.3
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 17.6
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 9.5
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 15
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 9.4
+          }
+        ]
+      },
+      "precipitation": {
+        "value": 0.059240206480826715,
+        "family": "deep",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 0
+          }
+        ],
+        "rain_probability_pct": 0
+      },
+      "humidity": {
+        "value": 81.83566056476327,
+        "family": "classical",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 100
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 88
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 61
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 89
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 66
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 81
+          }
+        ]
+      },
+      "uv_index": {
+        "value": -0.009027212491961218,
+        "family": "statistical",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 3.65
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 0
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 0.25
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 0
+          }
+        ]
+      },
+      "wind": {
+        "value": 4.280661997331904,
+        "family": "deep",
+        "model_version": 1,
+        "recent": [
+          {
+            "t": "2026-12-12T02:00:00+00:00",
+            "v": 3.1
+          },
+          {
+            "t": "2026-12-12T17:00:00+00:00",
+            "v": 6.3
+          },
+          {
+            "t": "2026-12-13T07:00:00+00:00",
+            "v": 4.5
+          },
+          {
+            "t": "2026-12-13T21:00:00+00:00",
+            "v": 4.3
+          },
+          {
+            "t": "2026-12-14T12:00:00+00:00",
+            "v": 5.2
+          },
+          {
+            "t": "2026-12-14T21:00:00+00:00",
+            "v": 6.5
+          }
+        ],
+        "direction_degrees": 302.92088133261575,
+        "direction_family": "classical",
+        "direction_model_version": 1
+      }
+    }
+  },
+  "statusChips": [
+    "last run 8h ago",
+    "1 active hazard"
+  ],
+  "weatherReport": {
+    "headerUpdated": "updated 8h ago",
+    "text": "Lahore will see a cool and damp day ahead, with temperatures hovering around 10 °C, humidity close to 82 % and only a trace of rain expected (about 0.1 mm). A g",
+    "meta": "For Dec 16, 10:39 AM · written by groq"
+  },
+  "alertsPanel": {
+    "countLabel": "18 recent",
+    "emptyMsg": null,
+    "entryCount": 18,
+    "firstEntry": {
+      "when": "Dec 15, 10:39 AM",
+      "hazardBadges": [
+        {
+          "text": "aqi: unhealthy",
+          "hasIcon": true,
+          "className": "status-badge status-serious"
+        }
+      ]
+    }
+  },
+  "firstAlertExpanded": true,
+  "firstAlertBody": [
+    {
+      "head": "General public · groq",
+      "textLen": 376
+    },
+    {
+      "head": "Sensitive groups · groq",
+      "textLen": 541
+    },
+    {
+      "head": "Outdoor workers · groq",
+      "textLen": 626
+    }
+  ],
+  "driftPanel": {
+    "teamAlertBannerPresent": false,
+    "rows": [
+      {
+        "metric": "Air Quality (AQI)",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      },
+      {
+        "metric": "Temperature",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      },
+      {
+        "metric": "Precipitation",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      },
+      {
+        "metric": "Humidity",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      },
+      {
+        "metric": "UV Index",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      },
+      {
+        "metric": "Wind",
+        "dataDrift": "not enough data yet",
+        "modelDrift": "not enough data yet"
+      }
+    ],
+    "note": "Data drift compares the last 7 live days against the full, multi-season training distribution -- it mostly detects normal seasonality, not necessarily a real problem with the model.",
+    "eventsSectionPresent": false
+  },
+  "agentCallLog": {
+    "countLabel": "12 recent calls",
+    "rowCount": 12,
+    "sampleRows": [
+      [
+        "8h ago",
+        "Weather Report",
+        "—",
+        "groq",
+        "1069ms",
+        "answered"
+      ],
+      [
+        "8h ago",
+        "Alert",
+        "outdoor workers",
+        "groq",
+        "749ms",
+        "answered"
+      ],
+      [
+        "8h ago",
+        "Alert",
+        "sensitive groups",
+        "groq",
+        "649ms",
+        "answered"
+      ],
+      [
+        "8h ago",
+        "Alert",
+        "general public",
+        "groq",
+        "580ms",
+        "answered"
+      ],
+      [
+        "21h ago",
+        "Weather Report",
+        "—",
+        "groq",
+        "1296ms",
+        "answered"
+      ]
+    ],
+    "headers": [
+      "When",
+      "Agent",
+      "Audience",
+      "Provider",
+      "Latency",
+      "Status"
+    ]
+  },
+  "agentActivityRaw": [
+    {
+      "generated_at": "2026-12-15T10:39:06.809110",
+      "agent": "weather_report",
+      "audience": null,
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 1068.547248840332
+    },
+    {
+      "generated_at": "2026-12-15T10:39:06.809110",
+      "agent": "alert",
+      "audience": "outdoor_workers",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 749.2527961730957
+    },
+    {
+      "generated_at": "2026-12-15T10:39:06.809110",
+      "agent": "alert",
+      "audience": "sensitive_groups",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 649.3518352508545
+    },
+    {
+      "generated_at": "2026-12-15T10:39:06.809110",
+      "agent": "alert",
+      "audience": "general_public",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 580.3182125091553
+    },
+    {
+      "generated_at": "2026-12-14T21:54:44.959961",
+      "agent": "weather_report",
+      "audience": null,
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 1296.0398197174072
+    },
+    {
+      "generated_at": "2026-12-14T21:54:44.959961",
+      "agent": "alert",
+      "audience": "outdoor_workers",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 624.1450309753418
+    },
+    {
+      "generated_at": "2026-12-14T21:54:44.959961",
+      "agent": "alert",
+      "audience": "sensitive_groups",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 821.8860626220703
+    },
+    {
+      "generated_at": "2026-12-14T21:54:44.959961",
+      "agent": "alert",
+      "audience": "general_public",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 649.2404937744141
+    },
+    {
+      "generated_at": "2026-12-14T17:37:37.370847",
+      "agent": "weather_report",
+      "audience": null,
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 7847.458839416504
+    },
+    {
+      "generated_at": "2026-12-14T17:37:37.370847",
+      "agent": "alert",
+      "audience": "outdoor_workers",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 3514.822483062744
+    },
+    {
+      "generated_at": "2026-12-14T17:37:37.370847",
+      "agent": "alert",
+      "audience": "sensitive_groups",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 9843.045711517334
+    },
+    {
+      "generated_at": "2026-12-14T17:37:37.370847",
+      "agent": "alert",
+      "audience": "general_public",
+      "provider": "groq",
+      "status": "success",
+      "latency_ms": 3620.405435562134
+    }
+  ],
+  "driftRaw": {
+    "generated_at": "2026-12-15T10:39:06.809110",
+    "metrics": {
+      "aqi": {
+        "data_drift": null,
+        "model_drift": null
+      },
+      "temperature": {
+        "data_drift": null,
+        "model_drift": null
+      },
+      "precipitation": {
+        "data_drift": null,
+        "model_drift": null
+      },
+      "humidity": {
+        "data_drift": null,
+        "model_drift": null
+      },
+      "uv_index": {
+        "data_drift": null,
+        "model_drift": null
+      },
+      "wind": {
+        "data_drift": null,
+        "model_drift": null
+      }
+    },
+    "triggered": [],
+    "dispatched_training": false,
+    "team_alert": null,
+    "events": []
+  },
+  "alertsRaw": [
+    {
+      "generated_at": "2026-12-15T10:39:06.809110",
+      "target_timestamp": "2026-12-16T10:39:06.809110",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 170 tomorrow, which is above the “unhealthy” level. Sensitive groups such as children, the elderly, and people with respiratory conditions should limit outdoor activities and keep windows closed if possible. Everyone is advised to wear a mask if they need to be outside for any length of time. Stay tuned for updates.",
+        "sensitive_groups": "The forecast for today shows an AQI of 170 (unhealthy), so people with asthma, heart or respiratory problems, children, pregnant individuals, and seniors should stay indoors as much as possible and keep windows and doors closed. If you must go outside, wear a properly fitted N‑95 or higher‑efficiency mask, limit physical activity, and carry your rescue inhaler or heart medication with you. Keep an air purifier running indoors, stay well‑hydrated, and seek medical attention promptly if you notice worsening breathing or chest discomfort.",
+        "outdoor_workers": "AQI is expected to reach 170 (unhealthy) today, so all outdoor workers should wear certified N95 or equivalent respirators and limit strenuous activity to the coolest parts of the day, taking 15‑minute breaks every hour in shaded or indoor areas. Stay well‑hydrated, keep a bottle of water handy, and wear long‑sleeved, light‑colored clothing plus a wide‑brim hat to reduce dust inhalation and sun exposure. If you feel chest tightness, coughing, or dizziness, stop work immediately, move to a clean‑air environment, and seek medical attention. Keep a portable air‑quality monitor or phone app handy to track real‑time levels."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-14T21:54:44.959961",
+      "target_timestamp": "2026-12-15T21:54:44.959961",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "The air‑quality index for Lahore is expected to reach about 164 tomorrow, which is above the “unhealthy” level. People, especially children, the elderly and those with breathing problems, should limit prolonged outdoor activities and keep windows closed when possible. If you need to be outside, consider wearing a mask that filters fine particles.",
+        "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 164 (“unhealthy”) today, posing a risk especially for asthma, heart or respiratory patients, children, pregnant people, and the elderly. Stay indoors with windows and doors closed, run air‑conditioners or fans on recirculation mode, and use a HEPA or N95 mask if you must go outside; keep rescue inhalers, heart medication, and any prescribed inhalers readily available. Monitor symptoms closely, limit physical exertion, stay well‑hydrated, and seek medical attention promptly if breathing becomes difficult or chest pain occurs.",
+        "outdoor_workers": "Alert: The forecasted air‑quality index for today is 164 (unhealthy). All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity during peak pollution hours (10 am–2 pm), and take frequent breaks in shaded, well‑ventilated areas. Keep hydrated, watch for symptoms such as coughing or shortness of breath, and seek medical help if they worsen."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-14T17:37:37.370847",
+      "target_timestamp": "2026-12-15T17:37:37.370847",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 164 tomorrow, which is classified as “unhealthy.” Sensitive groups such as children, the elderly, and people with respiratory or heart conditions should limit prolonged outdoor activities and keep windows closed if possible. Everyone else is advised to stay informed and consider reducing strenuous exercise outdoors.",
+        "sensitive_groups": "Alert: Tomorrow’s air quality in Lahore is expected to reach an AQI of 164 (unhealthy), posing a risk to asthma, respiratory or heart patients, children, pregnant people, and the elderly. Stay indoors as much as possible, keep windows and doors closed, use air‑conditioners or air purifiers on clean‑air settings, and wear N95 masks if you must go outside; avoid any outdoor physical activity. Keep rescue inhalers and any prescribed heart‑or‑respiratory medication handy, monitor symptoms closely, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
+        "outdoor_workers": "Alert for Lahore (today): The air quality index is forecast at 164 — unhealthy – so limit time spent outdoors and avoid heavy physical exertion when possible. Wear a certified N95 or higher‑efficiency mask, take frequent short breaks in well‑ventilated indoor areas, and stay well‑hydrated; if you feel chest tightness, coughing or dizziness, seek fresh air indoors immediately."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-14T12:45:15.501241",
+      "target_timestamp": "2026-12-15T12:45:15.501241",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "The forecast for the next 24 hours shows an Air Quality Index of around 168, which is in the “unhealthy” range. People, especially those with respiratory or heart conditions, children, and the elderly, should limit prolonged outdoor activities and consider using a mask if they need to be outside. Keep windows closed and use air‑purifying fans or filters where possible.",
+        "sensitive_groups": "The forecast AQI for tomorrow in Lahore is expected to reach 167 (unhealthy), so people with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible and keep windows and doors closed. If you must go outside, wear a properly fitted N‑95 or higher‑efficiency mask, limit physical exertion, and avoid traffic‑heavy routes. Keep rescue inhalers, heart medication, and a supply of clean‑air devices (air‑conditioner with fresh‑air filter or portable HEPA purifier) ready, and monitor symptoms closely; seek medical help if breathing becomes difficult.",
+        "outdoor_workers": "Alert: The forecasted Air Quality Index for today is 167 (unhealthy). All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity during peak pollution hours (10 am–2 pm), and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Stay well‑hydrated, keep windows closed on site, and monitor symptoms such as coughing or shortness of breath – seek medical help if they worsen."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-13T23:34:19.283971",
+      "target_timestamp": "2026-12-14T23:34:19.283971",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 168 tomorrow, which is classified as “unhealthy.” People, especially children, the elderly, and those with respiratory conditions, should limit prolonged outdoor activities and consider wearing a protective mask if they need to be outside. Keep windows closed where possible and stay hydrated. If you feel any breathing discomfort, seek fresh indoor air and medical advice if needed.",
+        "sensitive_groups": "The forecasted AQI of 168 for Lahore is in the “unhealthy” range, posing a risk to asthma, heart‑related, respiratory, pregnant, child, and elderly populations. Stay indoors as much as possible, keep windows and doors closed, and run an air purifier or place a damp cloth over vents; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers, heart medication, and any prescribed asthma or COPD devices handy, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
+        "outdoor_workers": "Alert for Lahore (today): The air quality is expected to reach an AQI of 167 – unhealthy – so wear a certified N95 or higher‑efficiency mask at all times and limit any heavy‑breathing tasks such as lifting, digging or prolonged driving. Take frequent breaks in well‑ventilated or indoor areas, stay well‑hydrated, and watch for symptoms like coughing, shortness of breath or chest tightness; if they appear, seek medical help immediately."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-13T21:34:48.145045",
+      "target_timestamp": "2026-12-14T21:34:48.145045",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 163 tomorrow, which is above the “unhealthy” level. Sensitive groups such as children, the elderly, and people with respiratory or heart conditions should limit prolonged outdoor activities and keep windows closed if possible. Everyone else is advised to stay informed and consider reducing strenuous exercise outdoors.",
+        "sensitive_groups": "Alert: Tomorrow’s air quality in Lahore is forecast to reach an AQI of 163 (Unhealthy), posing a health risk for asthma, heart‑lung patients, children, pregnant people, and seniors. Stay indoors as much as possible, keep windows and doors closed, and run air‑conditioners or air purifiers on clean‑filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers and any prescribed heart‑lung medications nearby, monitor symptoms closely, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
+        "outdoor_workers": "Alert: The forecasted AQI for today is 163 (unhealthy), so all outdoor workers should wear a certified N95 or equivalent respirator at all times and limit strenuous activity during peak pollution hours (10 am–3 pm). Take frequent short breaks in well‑ventilated or indoor shelter, stay well‑hydrated, and monitor for coughing, throat irritation or breathing difficulty; if symptoms appear, seek medical attention promptly."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-13T17:18:46.811277",
+      "target_timestamp": "2026-12-14T17:18:46.811277",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 163 tomorrow, which is above the “unhealthy” level. Sensitive groups such as children, the elderly, and people with respiratory conditions should limit outdoor activities and keep windows closed if possible. If you need to be outside, consider wearing a mask that filters fine particles. Stay informed and take simple steps to protect your health.",
+        "sensitive_groups": "Unhealthy air quality is expected in Lahore tomorrow with an AQI of about 163, which can aggravate asthma, heart and lung conditions, and affect children, pregnant people, and the elderly. Stay indoors as much as possible, keep windows and doors closed, and run an air purifier or fan on a clean‑air setting; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers, heart medication, and any prescribed inhaled steroids handy, and monitor symptoms closely; seek medical help immediately if breathing becomes difficult.",
+        "outdoor_workers": "Alert: The forecasted Air Quality Index for today is 163 (unhealthy), so all outdoor workers should wear certified N95 or higher‑grade respirators and limit strenuous activity, especially during peak traffic hours. Take frequent breaks in well‑ventilated indoor or shaded areas, stay well‑hydrated, and watch for symptoms such as coughing, shortness of breath, or eye irritation; if they appear, seek medical attention promptly."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-13T07:24:35.981246",
+      "target_timestamp": "2026-12-14T07:24:35.981246",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 198 tomorrow, which is in the “unhealthy” range. People, especially children, the elderly, and those with respiratory conditions, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure.",
+        "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 197 — unhealthy for sensitive groups. Stay indoors, keep windows and doors shut, and run air‑conditioners or air purifiers on clean‑air mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers, heart‑medication, and any pregnancy‑related health supplies handy, and seek medical attention promptly if you experience worsening breathing, chest pain, or other symptoms.",
+        "outdoor_workers": "Alert: The air quality today is forecast at an AQI of 197 (‘unhealthy’). All outdoor workers should wear N95 or higher‑grade respirators, limit strenuous activity, and take frequent breaks in well‑ventilated indoor or shaded areas. Keep hydrated, watch for coughing, shortness of breath or eye irritation, and seek medical help if symptoms worsen. If possible, postpone non‑essential outdoor tasks until the air quality improves."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-12T17:59:28.048693",
+      "target_timestamp": "2026-12-13T17:59:28.048693",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 198 tomorrow, which is classified as “unhealthy.” People with respiratory or heart conditions, the elderly, children, and anyone exercising outdoors should limit prolonged outdoor activities and consider wearing a protective mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay informed and take simple steps to protect your health.",
+        "sensitive_groups": "Alert: The forecasted air‑quality index for Lahore will reach 197.5, entering the “unhealthy” range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and use air‑purifiers or a damp cloth over vents; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart or breathing medication handy, monitor symptoms closely, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
+        "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 198 today, which is in the “unhealthy” range. All outdoor workers should wear certified N95/FFP2 masks, limit continuous exposure by taking frequent breaks in well‑ventilated indoor or shaded areas, and stay well‑hydrated; avoid heavy physical exertion during the peak pollution hours (mid‑morning to late afternoon). Construction sites should wet down dusty areas and keep equipment filters clean, delivery crews should plan routes that minimize time in traffic‑congested zones, agricultural workers should postpone sowing or spraying if possible, and traffic police should rotate shifts and use portable air‑purifying fans at checkpoints. If you experience coughing, shortness of breath, or chest tightness, seek medical attention promptly."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-12T17:49:51.858395",
+      "target_timestamp": "2026-12-13T17:49:51.858395",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ],
+        [
+          "humidity",
+          "high"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 177 tomorrow, which is in the “unhealthy” range. People, especially those with breathing or heart conditions, children, and the elderly, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay informed and take simple steps to protect your health.",
+        "sensitive_groups": "The forecast for tomorrow shows an AQI of 177 (unhealthy) and humidity above 95 %, which can aggravate asthma, heart and respiratory problems and increase discomfort for children, pregnant people and the elderly. Stay indoors with windows and doors closed, run air‑conditioners or fans on a dry setting, and use a HEPA or N‑95 mask if you must go outside; keep inhalers, heart medication and a supply of clean water readily available. Limit physical exertion, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult or chest pain occurs.",
+        "outdoor_workers": "Alert: The air quality today is expected to be unhealthy (AQI ≈ 177) and humidity will be very high (≈ 95%). All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity to the cooler early‑morning hours, and take frequent breaks in shaded or well‑ventilated areas while drinking plenty of water and electrolyte fluids. If you feel dizziness, shortness of breath, or excessive fatigue, stop work immediately and seek a cooler, cleaner environment."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-12T02:15:17.987067",
+      "target_timestamp": "2026-12-13T02:15:17.987067",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 165 tomorrow, which is above the “unhealthy” level. People, especially children, the elderly and those with breathing problems, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure. Stay safe.",
+        "sensitive_groups": "Alert: Lahore’s air quality tomorrow is forecast to reach an AQI of 165 (unhealthy), posing a risk for asthma, heart‑lung patients, children, pregnant people, and seniors. Stay indoors with windows and doors closed, run air‑conditioners or fans on recirculation mode, and use HEPA or N‑95 masks if you must go outside; keep rescue inhalers and any prescribed heart‑lung medication readily available. Monitor symptoms closely, limit physical exertion, and seek medical help immediately if breathing difficulties worsen.",
+        "outdoor_workers": "Alert for Lahore (today): The air‑quality index is expected to reach 165 (“unhealthy”), so limit outdoor work to essential tasks only and keep exposure periods short. All workers should wear N95 or equivalent particulate‑filter masks, take frequent breaks in clean‑air shelters, and stay well‑hydrated while monitoring for coughing, throat irritation or difficulty breathing. If possible, postpone heavy‑sweat activities until the AQI improves, and ensure any indoor rest areas are kept sealed from polluted air."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-11T19:18:31.182704",
+      "target_timestamp": "2026-12-12T19:18:31.182704",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 165 tomorrow, which is above the “unhealthy” level. People with respiratory conditions, the elderly, children, and anyone sensitive to pollution should limit prolonged outdoor activities and consider using a mask if they need to be outside. Keep windows closed where possible and stay hydrated.",
+        "sensitive_groups": "The forecasted AQI for tomorrow in Lahore is expected to reach 165 (“unhealthy”), posing a risk to asthma, heart‑lung patients, children, pregnant people and the elderly. Stay indoors as much as possible, keep windows and doors shut, run air‑conditioners or fans on recirculate mode, and use an HEPA or N95‑rated mask if you must go outside; keep rescue inhalers and any prescribed heart‑lung medication within easy reach. If you experience worsening breathing, chest pain, or dizziness, seek medical attention promptly.",
+        "outdoor_workers": "Alert: Today’s air quality in Lahore is expected to reach an AQI of 165 (unhealthy). All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity during peak pollution hours (10 am‑2 pm), and take frequent breaks in shaded or indoor areas. Keep hydrated, monitor for breathing discomfort, and if symptoms appear, seek medical attention promptly."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-11T08:24:19.584848",
+      "target_timestamp": "2026-12-12T08:24:19.584848",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy_sensitive"
+        ]
+      ],
+      "alerts": {
+        "sensitive_groups": "The forecast AQI for Lahore will reach 144 (“unhealthy for sensitive groups”) over the next 24 hours. People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run an air purifier or fan on a clean‑air setting; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers or heart medication nearby, stay well‑hydrated, and seek medical attention promptly if symptoms worsen.",
+        "outdoor_workers": "Alert: The air quality today is forecast at AQI 144 (unhealthy for sensitive groups). All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity during peak traffic hours, and take frequent breaks in shaded or indoor areas. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
+      },
+      "providers": {
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-10T20:26:21.035373",
+      "target_timestamp": "2026-12-11T20:26:21.035373",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy_sensitive"
+        ]
+      ],
+      "alerts": {
+        "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 144 (unhealthy for sensitive groups) tomorrow. Stay indoors, keep windows and doors closed, and run air‑conditioners or fans on recirculation mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart‑medication, and any pregnancy‑related health supplies nearby, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
+        "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of 144 today, which is unhealthy for sensitive groups. All outdoor workers should wear N‑95 or equivalent respirators, take frequent breaks in shaded or indoor areas, and limit strenuous activity whenever possible. Keep hydrated, monitor any breathing discomfort, and if symptoms appear, seek medical attention promptly."
+      },
+      "providers": {
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-10T17:59:42.776084",
+      "target_timestamp": "2026-12-11T17:59:42.776084",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy_sensitive"
+        ]
+      ],
+      "alerts": {
+        "sensitive_groups": "Alert: The forecasted AQI for Lahore tomorrow is 144 (Unhealthy for Sensitive Groups). People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and use air‑conditioners or air purifiers on clean‑filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers or prescribed medications handy, monitor symptoms closely, and seek medical attention promptly if breathing difficulties worsen.",
+        "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of 144 today, which is unhealthy for sensitive groups. All outdoor workers should wear N‑95 or equivalent respirators, take frequent breaks in shaded or indoor areas, and limit strenuous activity whenever possible. Keep hydrated and monitor for symptoms such as coughing or shortness of breath; seek medical attention if they worsen."
+      },
+      "providers": {
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-10T16:29:16.659426",
+      "target_timestamp": "2026-12-11T16:29:16.659426",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy_sensitive"
+        ]
+      ],
+      "alerts": {
+        "sensitive_groups": "AQI in Lahore is forecast at 144 (“Unhealthy for Sensitive Groups”), so people with asthma, heart or lung disease, children, pregnant individuals and seniors should stay indoors as much as possible and keep windows and doors closed. Use an air purifier or run a fan with a clean filter, and wear a certified N95 mask if you must go outside, limiting any outdoor activity. Keep rescue inhalers, heart medication, and any prescribed inhalers handy, and check the AQI regularly for updates. If symptoms worsen, seek medical attention promptly.",
+        "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of 144 (“Unhealthy for Sensitive Groups”) today. All outdoor workers should wear N‑95 or equivalent respirators, limit heavy exertion, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep water bottles handy, stay well‑hydrated, and watch for coughing, throat irritation or shortness of breath—if symptoms appear, seek medical attention promptly. If possible, reschedule non‑essential tasks to times when the AQI improves or move them indoors."
+      },
+      "providers": {
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-10T10:37:36.265343",
+      "target_timestamp": "2026-12-11T10:37:36.265343",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy_sensitive"
+        ]
+      ],
+      "alerts": {
+        "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 138, which is “Unhealthy for Sensitive Groups.” Stay indoors, keep windows and doors shut, and run air‑conditioners or fans on recirculate mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart‑condition medications, and any needed pregnancy or child‑care supplies handy, and seek medical attention promptly if symptoms worsen.",
+        "outdoor_workers": "Alert: The forecasted AQI of 138 puts Lahore’s air quality in the “Unhealthy for Sensitive Groups” range. All outdoor workers should wear N‑95 or equivalent respirators, limit strenuous activity during peak traffic hours, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
+      },
+      "providers": {
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    },
+    {
+      "generated_at": "2026-12-10T10:24:12.339474",
+      "target_timestamp": "2026-12-11T10:24:12.339474",
+      "triggered": [
+        [
+          "aqi",
+          "unhealthy"
+        ],
+        [
+          "humidity",
+          "high"
+        ]
+      ],
+      "alerts": {
+        "general_public": "Air quality in Lahore is expected to reach an AQI of about 156 tomorrow, which is in the “unhealthy” range. People, especially those with respiratory or heart conditions, children, and the elderly, should limit prolonged outdoor activities and consider wearing a mask if they need to be outside. Keep windows and doors closed where possible to reduce indoor exposure.",
+        "sensitive_groups": "Air quality in Lahore is expected to reach an unhealthy level (AQI ≈ 156) with very high humidity (≈ 88 %). Stay indoors, keep windows and doors shut, and run air‑conditioners or air‑purifiers on clean‑filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers, heart‑medication, and plenty of water handy, and monitor symptoms closely—seek medical help immediately if breathing becomes difficult.",
+        "outdoor_workers": "Alert: Today’s air quality is expected to reach an unhealthy level (AQI ≈ 156) and humidity will be very high (≈ 88%). All outdoor workers should wear N‑95 or equivalent masks, limit strenuous activity to the coolest parts of the day, and take frequent shaded breaks while drinking plenty of water or electrolyte fluids. If you feel shortness of breath, dizziness, or excessive fatigue, stop work immediately and seek a cooler, indoor environment."
+      },
+      "providers": {
+        "general_public": "groq",
+        "sensitive_groups": "groq",
+        "outdoor_workers": "groq"
+      }
+    }
+  ],
+  "modelPerformance": {
+    "chartCount": 7,
+    "titles": [
+      "Air Quality (AQI)",
+      "Temperature",
+      "Precipitation",
+      "Humidity",
+      "UV Index",
+      "Wind",
+      "Wind Direction"
+    ]
+  },
+  "modelPerformanceTable": {
+    "headers": [
+      "Metric",
+      "Baseline",
+      "SARIMAX",
+      "Classical",
+      "LSTM",
+      "Winner"
+    ],
+    "rowCount": 7,
+    "rows": [
+      [
+        "Air Quality (AQI)",
+        "0.048",
+        "0.074",
+        "0.280",
+        "0.255",
+        "Classical"
+      ],
+      [
+        "Temperature",
+        "0.602",
+        "0.672",
+        "0.638",
+        "0.539",
+        "SARIMAX"
+      ],
+      [
+        "Precipitation",
+        "-0.713",
+        "0.002",
+        "0.042",
+        "0.050",
+        "LSTM"
+      ],
+      [
+        "Humidity",
+        "0.690",
+        "0.731",
+        "0.728",
+        "0.727",
+        "SARIMAX"
+      ],
+      [
+        "UV Index",
+        "0.926",
+        "0.951",
+        "0.937",
+        "0.923",
+        "SARIMAX"
+      ],
+      [
+        "Wind",
+        "-0.574",
+        "-0.021",
+        "0.074",
+        "0.066",
+        "Classical"
+      ],
+      [
+        "Wind Direction",
+        "0.025",
+        "-0.021",
+        "0.193",
+        "0.134",
+        "Classical"
+      ]
+    ]
+  },
+  "shapSection": {
+    "headerText": " Explainability (SHAP, Random Forest)",
+    "mentionsLime": false,
+    "figureCount": 6,
+    "figures": [
+      {
+        "alt": "SHAP summary for Air Quality (AQI)",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/aqi_summary.png",
+        "naturalWidth": 960,
+        "caption": "Air Quality (AQI)aqi_value dominates the SHAP ranking by a wide margin (top drivers: aqi_value, temperature_roll_24h, aqi_roc_1h) -- the 24h"
+      },
+      {
+        "alt": "SHAP summary for Temperature",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/temperature_summary.png",
+        "naturalWidth": 0,
+        "caption": "Temperaturetemperature_value dominates the SHAP ranking by a wide margin (top drivers: temperature_value, month_cos, uv_index_roll_3h) -- th"
+      },
+      {
+        "alt": "SHAP summary for Precipitation",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/precipitation_summary.png",
+        "naturalWidth": 0,
+        "caption": "Precipitationtop SHAP drivers are month_cos, wind_direction_cos, temperature_value -- notably, precipitation_value is NOT the top driver, me"
+      },
+      {
+        "alt": "SHAP summary for Humidity",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/humidity_summary.png",
+        "naturalWidth": 0,
+        "caption": "Humidityhumidity_value dominates the SHAP ranking by a wide margin (top drivers: humidity_value, month_sin, uv_index_roll_3h) -- the 24h-ahe"
+      },
+      {
+        "alt": "SHAP summary for UV Index",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/uv_index_summary.png",
+        "naturalWidth": 960,
+        "caption": "UV Indexuv_index_value dominates the SHAP ranking by a wide margin (top drivers: uv_index_value, hour_sin, uv_index_roll_3h) -- the 24h-ahea"
+      },
+      {
+        "alt": "SHAP summary for Wind",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/data/shap/wind_summary.png",
+        "naturalWidth": 960,
+        "caption": "Windtop SHAP drivers are wind_value, month_sin, uv_index_roll_24h -- wind_value leads but other features (recent trend/season) contribute co"
+      }
+    ]
+  },
+  "edaSection": {
+    "figureCount": 7,
+    "figures": [
+      {
+        "alt": "Per-metric distributions across the full backfilled history.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/01_distributions.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Row-level coverage: hours with vs. without a complete observation.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/02a_row_coverage.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Field-level source: direct measurement vs. imputed/derived.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/02b_field_sources.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Diurnal pattern per metric.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/03a_hourly_pattern.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Seasonal pattern per metric.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/03b_monthly_pattern.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Cross-metric correlation heatmap.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/04_correlation.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      },
+      {
+        "alt": "Wind rose; naive mean vs. circular mean for wind direction.",
+        "src": "https://syedakinzabatool.github.io/tomorrowcast/eda/05_wind_rose.png",
+        "naturalWidth": 0,
+        "naturalHeight": 0,
+        "complete": false
+      }
+    ]
+  },
+  "consoleErrorsFinal": [
+    "console.error: Failed to load resource: the server responded with a status of 404 ()"
+  ]
+}

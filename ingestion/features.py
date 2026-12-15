@@ -87,9 +87,13 @@ def engineer_features(history: pd.DataFrame, new_row: dict) -> dict:
 
         series = sorted_history[field]
         prev_value = series.iloc[-1] if len(series) else None
+        # pd.notna(), not `is not None`: a history row read back from
+        # Hopsworks stores a missing value as NaN (a float), never a real
+        # None -- `NaN is not None` is True in Python, so that check alone
+        # silently let a missing hour's NaN flow into the arithmetic below.
         features[f"{metric}_roc_1h"] = (
             float(current_value - prev_value)
-            if current_value is not None and prev_value is not None
+            if current_value is not None and pd.notna(prev_value)
             else math.nan
         )
 
@@ -97,7 +101,7 @@ def engineer_features(history: pd.DataFrame, new_row: dict) -> dict:
             tail = series.tail(window - 1).tolist()
             if current_value is not None:
                 tail = tail + [current_value]
-            tail = [v for v in tail if v is not None]
+            tail = [v for v in tail if pd.notna(v)]
             features[f"{metric}_roll_{window}h"] = sum(tail) / len(tail) if tail else math.nan
 
     return features

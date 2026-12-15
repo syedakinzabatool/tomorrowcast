@@ -76,27 +76,29 @@ export default function DriftPanel({ drift }) {
       ) : (
         <>
           <TeamAlertBanner teamAlert={drift.team_alert} />
-          <table className="drift-table">
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th>Data drift (7d vs. training)</th>
-                <th>Model drift (recent vs. test RMSE)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {METRICS.map((m) => {
-                const row = drift.metrics[m.key] || {};
-                return (
-                  <tr key={m.key}>
-                    <td>{m.label}</td>
-                    <td><Cell check={row.data_drift} kind="data" /></td>
-                    <td><Cell check={row.model_drift} kind="model" /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="drift-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Data drift (7d vs. training)</th>
+                  <th>Model drift (recent vs. test RMSE)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {METRICS.map((m) => {
+                  const row = drift.metrics[m.key] || {};
+                  return (
+                    <tr key={m.key}>
+                      <td>{m.label}</td>
+                      <td><Cell check={row.data_drift} kind="data" /></td>
+                      <td><Cell check={row.model_drift} kind="model" /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           <p className="muted drift-note">
             Data drift compares the last 7 live days against the full, multi-season training
             distribution -- it mostly detects normal seasonality, not necessarily a real problem

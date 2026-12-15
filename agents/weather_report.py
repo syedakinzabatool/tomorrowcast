@@ -10,6 +10,7 @@ Run as a script: `.venv/Scripts/python.exe -m agents.weather_report`
 """
 from __future__ import annotations
 
+import math
 import sys
 import time
 
@@ -36,10 +37,22 @@ _SYSTEM_PROMPT = (
 )
 
 
+def _format_metric_value(forecasts: dict, metric: str) -> str:
+    """A metric entirely missing from `forecasts`, or present with a
+    non-finite value (agents/model_registry.py marks a failed/out-of-domain
+    forecast as NaN), must read as explicitly unavailable -- never as a
+    raw KeyError (crashes the whole report) or a literal "nan" leaking into
+    report text/the LLM prompt (reads as nonsense, not a disclosed gap)."""
+    value = forecasts.get(metric, {}).get("value")
+    if value is None or not math.isfinite(value):
+        return "unavailable"
+    return f"{value:.1f}"
+
+
 def _template_report(forecasts: dict, target_timestamp, alert_texts: list[str]) -> str:
     parts = [f"Lahore weather outlook for {target_timestamp} UTC (24h ahead):"]
     for metric in METRICS:
-        parts.append(f"{metric.replace('_', ' ')} is forecast at {forecasts[metric]['value']:.1f}.")
+        parts.append(f"{metric.replace('_', ' ')} is forecast at {_format_metric_value(forecasts, metric)}.")
     if alert_texts:
         parts.append("Active alerts: " + " ".join(alert_texts))
     return " ".join(parts)
@@ -48,7 +61,11 @@ def _template_report(forecasts: dict, target_timestamp, alert_texts: list[str]) 
 def _build_prompt(forecasts: dict, target_timestamp, alert_texts: list[str]) -> str:
     lines = [f"24h-ahead forecast for Lahore, Pakistan (for {target_timestamp} UTC):"]
     for metric in METRICS:
-        lines.append(f"- {metric}: {forecasts[metric]['value']:.1f}")
+        lines.append(f"- {metric}: {_format_metric_value(forecasts, metric)}")
+    lines.append(
+        "\nIf any metric above is 'unavailable', say so plainly for that metric rather than "
+        "inventing a value or guessing."
+    )
     if alert_texts:
         lines.append("\nActive alerts to mention:")
         lines.extend(f"- {t}" for t in alert_texts)
