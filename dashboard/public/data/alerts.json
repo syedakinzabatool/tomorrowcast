@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-15T10:39:06.809110",
+    "target_timestamp": "2026-12-16T10:39:06.809110",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 170 tomorrow, which is above the \u201cunhealthy\u201d level. Sensitive groups such as children, the elderly, and people with respiratory conditions should limit outdoor activities and keep windows closed if possible. Everyone is advised to wear a mask if they need to be outside for any length of time. Stay tuned for updates.",
+      "sensitive_groups": "The forecast for today shows an AQI of 170 (unhealthy), so people with asthma, heart or respiratory problems, children, pregnant individuals, and seniors should stay indoors as much as possible and keep windows and doors closed. If you must go outside, wear a properly fitted N\u201195 or higher\u2011efficiency mask, limit physical activity, and carry your rescue inhaler or heart medication with you. Keep an air purifier running indoors, stay well\u2011hydrated, and seek medical attention promptly if you notice worsening breathing or chest discomfort.",
+      "outdoor_workers": "AQI is expected to reach 170 (unhealthy) today, so all outdoor workers should wear certified N95 or equivalent respirators and limit strenuous activity to the coolest parts of the day, taking 15\u2011minute breaks every hour in shaded or indoor areas. Stay well\u2011hydrated, keep a bottle of water handy, and wear long\u2011sleeved, light\u2011colored clothing plus a wide\u2011brim hat to reduce dust inhalation and sun exposure. If you feel chest tightness, coughing, or dizziness, stop work immediately, move to a clean\u2011air environment, and seek medical attention. Keep a portable air\u2011quality monitor or phone app handy to track real\u2011time levels."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-14T21:54:44.959961",
     "target_timestamp": "2026-12-15T21:54:44.959961",
     "triggered": [

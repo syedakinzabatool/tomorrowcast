@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T21:54:44.959961",
+  "generated_at": "2026-12-15T10:39:06.809110",
   "metrics": {
     "aqi": {
       "data_drift": null,
@@ -27,5 +27,7 @@
     }
   },
   "triggered": [],
-  "dispatched_training": false
+  "dispatched_training": false,
+  "team_alert": null,
+  "events": []
 }
