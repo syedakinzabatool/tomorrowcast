@@ -1,10 +1,17 @@
+import { motion } from "framer-motion";
+import { Newspaper } from "lucide-react";
 import { formatDateTime, formatRelative } from "../utils/api";
 
 export default function WeatherReportCard({ report }) {
   return (
-    <div className="card">
+    <motion.div
+      className="card hero-card"
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="section-head">
-        <h2>Weather Report</h2>
+        <h2><Newspaper size={17} aria-hidden="true" className="section-head-icon" /> Weather Report</h2>
         {report && <span className="muted">updated {formatRelative(report.generated_at)}</span>}
       </div>
       {!report ? (
@@ -18,6 +25,6 @@ export default function WeatherReportCard({ report }) {
           </div>
         </>
       )}
-    </div>
+    </motion.div>
   );
 }

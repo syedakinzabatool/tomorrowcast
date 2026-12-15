@@ -1,7 +1,9 @@
+import { motion } from "framer-motion";
+import { ScrollText } from "lucide-react";
 import { formatDateTime, formatRelative } from "../utils/api";
 import StatusBadge from "./StatusBadge";
 
-const AGENT_LABEL = { alert: "Alert", weather_report: "Weather Report" };
+const AGENT_LABEL = { alert: "Alert", weather_report: "Weather Report", drift: "Drift (team notice)" };
 
 function StatusCell({ status }) {
   if (status === "success") return <StatusBadge status="good" label="answered" />;
@@ -19,13 +21,13 @@ export default function AgentCallLogPanel({ activity }) {
   return (
     <div className="card">
       <div className="section-head">
-        <h2>Agent Call Log</h2>
+        <h2><ScrollText size={17} aria-hidden="true" className="section-head-icon" /> Agent Call Log</h2>
         <span className="muted">
           {activity?.length || 0} recent calls{failedCount > 0 && ` · ${failedCount} failed to template`}
         </span>
       </div>
       {!activity || activity.length === 0 ? (
-        <p className="muted">No LLM calls logged yet -- Alert/Weather Report only call out when they have something to say.</p>
+        <p className="muted">No LLM calls logged yet -- Alert/Weather Report/Drift only call out when they have something to say.</p>
       ) : (
         <table className="drift-table">
           <thead>
@@ -40,14 +42,19 @@ export default function AgentCallLogPanel({ activity }) {
           </thead>
           <tbody>
             {activity.map((c, i) => (
-              <tr key={c.generated_at + i}>
+              <motion.tr
+                key={c.generated_at + i}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: Math.min(i, 10) * 0.025 }}
+              >
                 <td title={formatDateTime(c.generated_at)}>{formatRelative(c.generated_at)}</td>
                 <td>{AGENT_LABEL[c.agent] || c.agent}</td>
                 <td>{c.audience ? c.audience.replace(/_/g, " ") : "—"}</td>
                 <td>{c.provider || "—"}</td>
                 <td>{c.latency_ms != null ? `${Math.round(c.latency_ms)}ms` : "—"}</td>
                 <td><StatusCell status={c.status} /></td>
-              </tr>
+              </motion.tr>
             ))}
           </tbody>
         </table>

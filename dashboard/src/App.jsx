@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertTriangle, RadioTower } from "lucide-react";
 import { loadData, formatRelative } from "./utils/api";
 import { METRICS } from "./utils/metrics";
+import Sidebar, { TABS } from "./components/Sidebar";
 import MetricCard from "./components/MetricCard";
 import WeatherReportCard from "./components/WeatherReportCard";
 import AlertsPanel from "./components/AlertsPanel";
@@ -10,10 +13,15 @@ import ModelMetricsSection from "./components/ModelMetricsSection";
 import ShapSection from "./components/ShapSection";
 import EdaSection from "./components/EdaSection";
 
-const TABS = ["Overview", "Agent Activity", "Model Performance", "EDA"];
+const GRID_VARIANTS = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05 } },
+};
+
+const PANEL_TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] };
 
 export default function App() {
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useState("overview");
   const [forecast, setForecast] = useState(null);
   const [report, setReport] = useState(null);
   const [alerts, setAlerts] = useState(null);
@@ -44,62 +52,92 @@ export default function App() {
     });
   }, []);
 
+  const activeAlertCount = (drift?.triggered?.length || 0);
+  const latestAlertHazards = alerts?.[0]?.triggered?.length || 0;
+  const currentTab = TABS.find((t) => t.key === tab);
+
   return (
-    <>
-      <header className="app-header">
-        <div>
-          <h1>AgentWeather</h1>
-          <p className="muted">Lahore, Pakistan &middot; 24h-ahead forecast, 4-agent automated pipeline</p>
-        </div>
-        {forecast && <span className="muted">last run {formatRelative(forecast.generated_at)}</span>}
-      </header>
+    <div className="shell">
+      <Sidebar tab={tab} setTab={setTab} />
 
-      <nav className="tab-nav">
-        {TABS.map((t) => (
-          <button key={t} className={t === tab ? "tab active" : "tab"} onClick={() => setTab(t)}>
-            {t}
-          </button>
-        ))}
-      </nav>
+      <main className="shell-main">
+        <header className="content-header">
+          <h1>{currentTab?.label}</h1>
+          <div className="status-chips">
+            {forecast && (
+              <span className="status-chip">
+                <RadioTower size={13} aria-hidden="true" />
+                last run {formatRelative(forecast.generated_at)}
+              </span>
+            )}
+            {latestAlertHazards > 0 && (
+              <span className="status-chip status-chip-warn">
+                <AlertTriangle size={13} aria-hidden="true" />
+                {latestAlertHazards} active hazard{latestAlertHazards > 1 ? "s" : ""}
+              </span>
+            )}
+            {activeAlertCount > 0 && (
+              <span className="status-chip status-chip-warn">
+                <AlertTriangle size={13} aria-hidden="true" />
+                {activeAlertCount} drift flag{activeAlertCount > 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
+        </header>
 
-      {!loaded ? (
-        <p className="muted">Loading…</p>
-      ) : (
-        <>
-          {tab === "Overview" && (
-            <>
-              <div className="metric-grid">
-                {METRICS.map((m) => (
-                  <MetricCard key={m.key} metric={m} data={forecast?.metrics?.[m.key]} />
-                ))}
-              </div>
-              <WeatherReportCard report={report} />
-            </>
-          )}
+        {!loaded ? (
+          <p className="muted">Loading…</p>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={PANEL_TRANSITION}
+            >
+              {tab === "overview" && (
+                <>
+                  <WeatherReportCard report={report} />
+                  <motion.div
+                    className="metric-grid"
+                    variants={GRID_VARIANTS}
+                    initial="hidden"
+                    animate="show"
+                  >
+                    {METRICS.map((m) => (
+                      <MetricCard key={m.key} metric={m} data={forecast?.metrics?.[m.key]} />
+                    ))}
+                  </motion.div>
+                </>
+              )}
 
-          {tab === "Agent Activity" && (
-            <>
-              <AlertsPanel alerts={alerts} />
-              <DriftPanel drift={drift} />
-              <AgentCallLogPanel activity={agentActivity} />
-            </>
-          )}
+              {tab === "activity" && (
+                <>
+                  <div className="activity-grid">
+                    <AlertsPanel alerts={alerts} />
+                    <DriftPanel drift={drift} />
+                  </div>
+                  <AgentCallLogPanel activity={agentActivity} />
+                </>
+              )}
 
-          {tab === "Model Performance" && <ModelMetricsSection modelMetrics={modelMetrics} />}
+              {tab === "performance" && <ModelMetricsSection modelMetrics={modelMetrics} />}
 
-          {tab === "EDA" && (
-            <>
-              <ShapSection notes={shapNotes} />
-              <EdaSection />
-            </>
-          )}
-        </>
-      )}
+              {tab === "eda" && (
+                <>
+                  <ShapSection notes={shapNotes} />
+                  <EdaSection />
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
 
-      <footer className="app-footer muted">
-        Data refreshes automatically each hour from a 4-agent LangGraph pipeline on Hopsworks
-        &middot; <a href="https://github.com/syedakinzabatool/tomorrowcast" target="_blank" rel="noreferrer">source</a>
-      </footer>
-    </>
+        <footer className="app-footer muted">
+          Data refreshes automatically each hour from a 4-agent LangGraph pipeline on Hopsworks
+        </footer>
+      </main>
+    </div>
   );
 }

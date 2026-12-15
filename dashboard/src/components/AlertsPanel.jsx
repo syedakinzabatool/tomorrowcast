@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronRight, Siren } from "lucide-react";
 import { formatDateTime, formatRelative } from "../utils/api";
 import StatusBadge from "./StatusBadge";
 
@@ -12,10 +14,19 @@ function AlertEntry({ entry }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="alert-entry">
-      <button className="alert-entry-head" onClick={() => setOpen((v) => !v)}>
-        <div>
-          <strong>{formatDateTime(entry.generated_at)}</strong>
-          <span className="muted"> &middot; {formatRelative(entry.generated_at)}</span>
+      <button className="alert-entry-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <div className="alert-entry-head-left">
+          <motion.span
+            className="chevron"
+            animate={{ rotate: open ? 90 : 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <ChevronRight size={15} aria-hidden="true" />
+          </motion.span>
+          <div>
+            <strong>{formatDateTime(entry.generated_at)}</strong>
+            <span className="muted"> &middot; {formatRelative(entry.generated_at)}</span>
+          </div>
         </div>
         <div className="alert-hazards">
           {entry.triggered.map(([metric, level]) => (
@@ -23,19 +34,29 @@ function AlertEntry({ entry }) {
           ))}
         </div>
       </button>
-      {open && (
-        <div className="alert-entry-body">
-          {Object.entries(entry.alerts).map(([audience, text]) => (
-            <div key={audience} className="alert-audience">
-              <div className="alert-audience-head">
-                {AUDIENCE_LABEL[audience] || audience}
-                <span className="muted"> &middot; {entry.providers?.[audience] === "template" ? "template fallback" : entry.providers?.[audience]}</span>
-              </div>
-              <p>{text}</p>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            className="alert-entry-body-wrap"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="alert-entry-body">
+              {Object.entries(entry.alerts).map(([audience, text]) => (
+                <div key={audience} className="alert-audience">
+                  <div className="alert-audience-head">
+                    {AUDIENCE_LABEL[audience] || audience}
+                    <span className="muted"> &middot; {entry.providers?.[audience] === "template" ? "template fallback" : entry.providers?.[audience]}</span>
+                  </div>
+                  <p>{text}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -44,7 +65,7 @@ export default function AlertsPanel({ alerts }) {
   return (
     <div className="card">
       <div className="section-head">
-        <h2>Alert History</h2>
+        <h2><Siren size={17} aria-hidden="true" className="section-head-icon" /> Alert History</h2>
         <span className="muted">{alerts?.length || 0} recent</span>
       </div>
       {!alerts || alerts.length === 0 ? (

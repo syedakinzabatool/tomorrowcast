@@ -70,7 +70,5 @@ body {
 }
 
 #root {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px 20px 64px;
+  min-height: 100vh;
 }

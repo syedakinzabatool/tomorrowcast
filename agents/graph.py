@@ -46,6 +46,7 @@ class AgentState(TypedDict, total=False):
     drift_triggered: list
     drift_dispatched: bool
     drift_results: dict
+    drift_team_alert: dict | None
 
 
 def _forecast_node(state: AgentState) -> dict:
@@ -71,7 +72,7 @@ def _drift_node(state: AgentState) -> dict:
     result = drift.run(state["history"])
     return {
         "drift_triggered": result["triggered"], "drift_dispatched": result["dispatched"],
-        "drift_results": result["results"],
+        "drift_results": result["results"], "drift_team_alert": result["team_alert"],
     }
 
 

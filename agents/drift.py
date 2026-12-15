@@ -18,17 +18,32 @@ workflow via the GH_PAT secret -- Phase 7 wires up the actual workflow
 file this dispatches; until then the dispatch call fails gracefully and
 is just logged, never a hard failure for the Drift Agent itself.
 
+Brief: a triggered run must also "alert the team" -- distinct from
+logging the drift event itself. `_notify_team` phrases a short internal
+ops notice via the same Groq -> Gemini -> deterministic-template chain
+the Alert Agent uses for its public-facing alerts, logged the same way
+via agent_call_log (agent="drift").
+
 Run as a script: `.venv/Scripts/python.exe -m agents.drift`
 """
 from __future__ import annotations
 
 import re
 import subprocess
+import sys
+import time
 
 import numpy as np
 import pandas as pd
 import requests
 from scipy.stats import ks_2samp
+
+# See agents/alert.py's identical guard: LLM output can contain characters
+# outside Windows' default console codepage.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, ValueError):
+    pass
 
 from agents.config import (
     DATA_DRIFT_P_VALUE,
@@ -38,13 +53,65 @@ from agents.config import (
     MODEL_DRIFT_RMSE_RATIO,
     MODEL_DRIFT_WINDOW_HOURS,
 )
-from agents.logs import FORECAST_LEDGER_VERSION, log_drift
+from agents.logs import FORECAST_LEDGER_VERSION, log_agent_call, log_drift
 from agents.model_registry import get_promoted_metadata
 from common.config import METRICS, optional_env
 from common.hopsworks_client import get_feature_store, get_model_registry
+from common.llm import LLMUnavailable, generate
 from training.data import load_train_val_test
 
 TRAINING_WORKFLOW_FILE = "daily-training.yml"
+
+_TEAM_ALERT_SYSTEM_PROMPT = (
+    "You are an internal ops notice writer for the AgentWeather forecasting pipeline "
+    "(Lahore, Pakistan). Write a short (2-3 sentence), plain-language internal notice for "
+    "the engineering team about detected drift. State which metric(s) drifted, what kind "
+    "of drift (data vs. model), and whether extra training was dispatched or only logged. "
+    "No markdown, no greeting."
+)
+
+
+def _template_team_alert(triggered_metrics: list[tuple[str, str, dict]], dispatched: bool) -> str:
+    """Deterministic fallback -- no LLM involved, mirrors agents/alert.py's
+    _template_alert."""
+    hazards = "; ".join(f"{metric} ({drift_type} drift)" for metric, drift_type, _ in triggered_metrics)
+    action = "extra training was dispatched" if dispatched else "logged only (cooldown active or dispatch unavailable)"
+    return f"Drift Agent notice: {hazards} crossed threshold this run; {action}."
+
+
+def _build_team_alert_prompt(triggered_metrics: list[tuple[str, str, dict]], dispatched: bool) -> str:
+    lines = ["Drift Agent run detected the following:"]
+    for metric, drift_type, check in triggered_metrics:
+        lines.append(f"- {metric}: {drift_type} drift, statistic={check['statistic']:.4g}, threshold={check['threshold']:.4g}")
+    lines.append(f"Extra training {'was dispatched' if dispatched else 'was NOT dispatched (cooldown active or dispatch unavailable)'}.")
+    lines.append("Write the internal team notice now.")
+    return "\n".join(lines)
+
+
+def _notify_team(triggered_metrics: list[tuple[str, str, dict]], dispatched: bool) -> dict:
+    prompt = _build_team_alert_prompt(triggered_metrics, dispatched)
+    t0 = time.time()
+    try:
+        text, provider = generate(prompt, _TEAM_ALERT_SYSTEM_PROMPT)
+        latency_ms = (time.time() - t0) * 1000
+        status = "success"
+        log_agent_call(
+            agent="drift", status=status, provider_used=provider,
+            latency_ms=latency_ms, prompt=prompt, response=text,
+        )
+    except LLMUnavailable as exc:
+        latency_ms = (time.time() - t0) * 1000
+        text = _template_team_alert(triggered_metrics, dispatched)
+        provider = "template"
+        status = "template"
+        log_agent_call(
+            agent="drift", status=status, latency_ms=latency_ms,
+            prompt=prompt, response=text, error=str(exc),
+        )
+    # Shape matches agents/alert.py's `calls` entries (agent/provider/status/
+    # latency_ms) so dashboard/export_data.py's _export_agent_activity can
+    # fold this in next to alert/weather_report calls with no special-casing.
+    return {"text": text, "provider": provider, "status": status, "latency_ms": latency_ms}
 
 
 def _repo_slug() -> str | None:
@@ -164,6 +231,8 @@ def run(history: pd.DataFrame) -> dict:
         reason = ", ".join(f"{m}:{t}" for m, t, _ in triggered_metrics)
         dispatch_this_run = _dispatch_training_workflow(reason)
 
+    team_alert = _notify_team(triggered_metrics, dispatch_this_run) if triggered_metrics else None
+
     for metric, drift_type, check in triggered_metrics:
         action = "triggered_training" if dispatch_this_run else "logged"
         log_drift(metric=metric, drift_type=drift_type, statistic=check["statistic"], threshold=check["threshold"], triggered=True, action=action)
@@ -179,7 +248,7 @@ def run(history: pd.DataFrame) -> dict:
         print(f"Drift Agent: drift triggered for {[(m, t) for m, t, _ in triggered_metrics]}; "
               f"{'dispatched retraining' if dispatch_this_run else 'logged only (cooldown active or dispatch unavailable)'}.")
 
-    return {"triggered": triggered_metrics, "dispatched": dispatch_this_run, "results": results}
+    return {"triggered": triggered_metrics, "dispatched": dispatch_this_run, "results": results, "team_alert": team_alert}
 
 
 if __name__ == "__main__":

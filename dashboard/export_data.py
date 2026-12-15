@@ -30,6 +30,7 @@ from pathlib import Path
 import pandas as pd
 
 from common.config import METRICS
+from training.promote import ALL_METRICS
 
 DASHBOARD_DIR = Path(__file__).resolve().parent
 DATA_DIR = DASHBOARD_DIR / "public" / "data"
@@ -42,6 +43,7 @@ SHAP_SRC_DIR = ARTIFACTS_DIR / "shap"
 
 MAX_ALERT_HISTORY = 20
 MAX_AGENT_ACTIVITY_HISTORY = 50
+MAX_DRIFT_EVENT_HISTORY = 100
 RECENT_HISTORY_HOURS = 72
 
 
@@ -113,16 +115,43 @@ def _export_forecast(state: dict) -> None:
 
 
 def _export_drift(state: dict) -> None:
+    """Writes both the latest snapshot (current per-metric status, shown in
+    DriftPanel's table) and a rolling `events` history (brief: "show drift
+    events" -- plural; until now only the single latest check was ever kept,
+    same class of gap the Agent Call Log panel closed for failed LLM calls).
+    `events` accumulates the same way agent_activity.json does: read what's
+    already committed, prepend this run's events, cap the length -- no extra
+    Hopsworks read, drift_log already has the full history if a deeper
+    backfill is ever needed."""
     results = state.get("drift_results") or {}
     metrics = {}
     for metric in METRICS:
         r = results.get(metric, {})
         metrics[metric] = {"data_drift": r.get("data_drift"), "model_drift": r.get("model_drift")}
-    _write_json(DATA_DIR / "drift.json", {
-        "generated_at": _iso(state["timestamp"]),
+
+    triggered = [[m, t] for m, t, _ in state.get("drift_triggered", [])]
+    generated_at = _iso(state["timestamp"])
+
+    new_events = [
+        {
+            "generated_at": generated_at, "metric": metric, "drift_type": drift_type,
+            "statistic": check["statistic"], "threshold": check["threshold"],
+            "triggered": True, "action": "triggered_training" if state.get("drift_dispatched") else "logged",
+        }
+        for metric, drift_type, check in state.get("drift_triggered", [])
+    ]
+
+    path = DATA_DIR / "drift.json"
+    previous = _read_json(path, {})
+    events = new_events + previous.get("events", [])
+
+    _write_json(path, {
+        "generated_at": generated_at,
         "metrics": metrics,
-        "triggered": [[m, t] for m, t, _ in state.get("drift_triggered", [])],
+        "triggered": triggered,
         "dispatched_training": bool(state.get("drift_dispatched")),
+        "team_alert": state.get("drift_team_alert"),
+        "events": events[:MAX_DRIFT_EVENT_HISTORY],
     })
 
 
@@ -159,14 +188,14 @@ def _export_alerts(state: dict) -> None:
 
 
 def _export_agent_activity(state: dict) -> None:
-    """Rolling history of every real LLM call attempt this run made (Alert
-    + Weather Report -- the only 2 places common.llm.generate() is ever
-    called), built entirely from this run's in-memory state -- no extra
-    Hopsworks read, same "nothing queryable as readable text anywhere else"
-    reasoning as _export_alerts. Satisfies the brief's dashboard
-    requirement for an Agent Activity panel showing "failed agent calls",
-    which until now was only inferable indirectly from an alert's own
-    per-audience provider tag."""
+    """Rolling history of every real LLM call attempt this run made (Alert,
+    Weather Report, and Drift's team-notify -- the only 3 places
+    common.llm.generate() is ever called), built entirely from this run's
+    in-memory state -- no extra Hopsworks read, same "nothing queryable as
+    readable text anywhere else" reasoning as _export_alerts. Satisfies the
+    brief's dashboard requirement for an Agent Activity panel showing
+    "failed agent calls", which until now was only inferable indirectly
+    from an alert's own per-audience provider tag."""
     new_entries = [
         {"generated_at": _iso(state["timestamp"]), "agent": c["agent"], "audience": c.get("audience"),
          "provider": c["provider"], "status": c["status"], "latency_ms": c.get("latency_ms")}
@@ -177,6 +206,13 @@ def _export_agent_activity(state: dict) -> None:
             "generated_at": _iso(state["timestamp"]), "agent": "weather_report", "audience": None,
             "provider": state.get("report_provider"), "status": state["report_status"],
             "latency_ms": state.get("report_latency_ms"),
+        })
+    team_alert = state.get("drift_team_alert")
+    if team_alert:
+        new_entries.append({
+            "generated_at": _iso(state["timestamp"]), "agent": "drift", "audience": None,
+            "provider": team_alert.get("provider"), "status": team_alert.get("status"),
+            "latency_ms": team_alert.get("latency_ms"),
         })
     if not new_entries:
         return
@@ -204,11 +240,23 @@ _FAMILY_CANDIDATE_ROW = {"classical": "classical_best", "statistical": "sarimax"
 
 def _baseline_rows() -> pd.DataFrame:
     from training.data import load_train_val_test
-    from training.metrics import baseline_predict, score_long
+    from training.metrics import baseline_predict, circular_score, from_circular_components, score_long
 
     data = load_train_val_test()
     rows = [score_long(data["y_val"], baseline_predict(data["X_val"]), "baseline", "val")]
     rows.append(score_long(data["y_test"], baseline_predict(data["X_test"]), "baseline", "test"))
+
+    # wind_direction isn't in common.config.METRICS -- it's circular, so it
+    # needs its own sin/cos-based persistence baseline rather than
+    # baseline_predict's plain subtraction (same reasoning as
+    # training/promote.py's wind_direction_baseline_val_r2, mirrored here
+    # for the full rmse/mae/r2/n row rather than just r2).
+    for split in ("val", "test"):
+        X, y = data[f"X_{split}"], data[f"y_{split}"]
+        baseline_deg = from_circular_components(X["wind_direction_sin"], X["wind_direction_cos"])
+        scored = circular_score(y["target_wind_direction"], baseline_deg)
+        if scored:
+            rows.append(pd.DataFrame([{"model": "baseline", "split": split, "metric": "wind_direction", **scored}]))
     return pd.concat(rows, ignore_index=True)
 
 
@@ -224,7 +272,11 @@ def _model_metrics_table() -> dict:
     classical_winners = json.loads(winners_path.read_text()) if winners_path.exists() else {}
 
     metrics_out = {}
-    for metric in METRICS:
+    # ALL_METRICS = METRICS + ["wind_direction"] (training/promote.py) --
+    # wind_direction is promoted and compared exactly like the other 6, so
+    # its model-vs-baseline chart belongs on the dashboard too; it was
+    # missing until now simply because this loop never looked past METRICS.
+    for metric in ALL_METRICS:
         sub = all_rows[all_rows["metric"] == metric]
         models = {}
         for model_name, g in sub.groupby("model"):

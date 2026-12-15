@@ -1,40 +1,137 @@
-.app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.app-header h1 {
-  margin: 0;
-  font-size: 1.6rem;
-}
 .muted {
   color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
-.tab-nav {
+/* ---- shell layout: sidebar + content ---- */
+.shell {
   display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 20px;
-  overflow-x: auto;
+  min-height: 100vh;
 }
-.tab {
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 22px;
+  color: var(--text-primary);
+}
+.sidebar-brand-title {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.sidebar-brand-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.sidebar-nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
   background: none;
   border: none;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
   cursor: pointer;
-  border-bottom: 2px solid transparent;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  text-align: left;
+  font-family: inherit;
 }
-.tab.active {
+.sidebar-nav-item:hover {
   color: var(--text-primary);
-  border-bottom-color: var(--series-1);
+}
+.sidebar-nav-item.active {
+  color: var(--text-primary);
   font-weight: 600;
+}
+.sidebar-nav-icon {
+  flex-shrink: 0;
+}
+.sidebar-nav-pill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--series-1) 12%, transparent);
+  border-radius: 8px;
+  z-index: -1;
+}
+.sidebar-footer-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 10px 12px;
+}
+.sidebar-footer-link:hover {
+  color: var(--text-primary);
+}
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 1120px;
+  padding: 24px 28px 64px;
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.content-header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.status-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--page-plane);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.status-chip-warn {
+  color: var(--status-serious);
+  border-color: color-mix(in srgb, var(--status-serious) 40%, var(--border));
 }
 
 .card {
@@ -43,6 +140,9 @@
   border-radius: 10px;
   padding: 18px 20px;
   margin-bottom: 20px;
+}
+.hero-card {
+  border-left: 3px solid var(--series-1);
 }
 
 .section-head {
@@ -54,11 +154,17 @@
 .section-head h2 {
   margin: 0;
   font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+.section-head-icon {
+  margin-right: 6px;
+  color: var(--text-secondary);
 }
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
   margin-bottom: 20px;
 }
@@ -66,10 +172,30 @@
   margin-bottom: 0;
 }
 .metric-card-head {
+  /* wrap, not nowrap: on a narrow grid column the label+icon and the status
+     badge don't both fit on one line -- without wrap the badge overflowed
+     the card's own box and got silently painted over by the next card. */
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.metric-card-title {
+  display: flex;
+  align-items: center;
+}
+.metric-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--series-1) 14%, transparent);
+  color: var(--series-1);
+  margin-right: 8px;
+  flex-shrink: 0;
 }
 .metric-label {
   font-size: 0.85rem;
@@ -137,6 +263,16 @@
   margin-top: 8px;
 }
 
+.activity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.activity-grid > .card {
+  margin-bottom: 0;
+}
+
 .alert-list {
   display: flex;
   flex-direction: column;
@@ -161,10 +297,22 @@
   color: var(--text-primary);
   font-family: inherit;
 }
+.alert-entry-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chevron {
+  display: inline-flex;
+  color: var(--text-secondary);
+}
 .alert-hazards {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+.alert-entry-body-wrap {
+  overflow: hidden;
 }
 .alert-entry-body {
   padding: 0 14px 14px;
@@ -189,6 +337,68 @@
 }
 .drift-note {
   margin-top: 10px;
+}
+
+.team-alert-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: color-mix(in srgb, var(--series-1) 8%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--series-1) 30%, var(--border));
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  color: var(--series-1);
+}
+.team-alert-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.team-alert-banner p {
+  margin: 4px 0 0;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+.team-alert-head {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.drift-events {
+  margin-top: 16px;
+}
+.drift-events-head {
+  margin-bottom: 8px;
+}
+.drift-events-head h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.drift-events-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.drift-event-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gridline);
+}
+.drift-event-row:last-child {
+  border-bottom: none;
+}
+.drift-event-body strong {
+  font-size: 0.85rem;
+}
+.drift-event-stat {
+  font-size: 0.75rem;
+  margin-top: 2px;
 }
 
 .link-button {
@@ -216,6 +426,16 @@
   font-size: 0.85rem;
   margin-bottom: 4px;
 }
+.metric-chart-icon {
+  vertical-align: -2px;
+  margin-right: 2px;
+  color: var(--text-secondary);
+}
+.winner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
 
 .shap-grid {
   display: grid;
@@ -238,6 +458,41 @@
   text-align: center;
   margin-top: 30px;
 }
-.app-footer a {
-  color: var(--series-1);
+
+@media (max-width: 860px) {
+  .shell {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand,
+  .sidebar-footer-link {
+    display: none;
+  }
+  .sidebar-nav {
+    flex-direction: row;
+    flex: none;
+  }
+  .sidebar-nav-item {
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+  .shell-main {
+    padding: 18px 16px 48px;
+    max-width: none;
+  }
+  .activity-grid {
+    grid-template-columns: 1fr;
+  }
 }

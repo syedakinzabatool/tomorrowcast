@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, Cell } from "recharts";
-import { METRICS } from "../utils/metrics";
+import { AnimatePresence, motion } from "framer-motion";
+import { Trophy } from "lucide-react";
+import { MODEL_PERFORMANCE_METRICS } from "../utils/metrics";
 
 // Fixed model -> color mapping, held constant across every metric's chart
 // (color follows the entity, never its rank) -- categorical slots 1/2/3 in
@@ -20,22 +22,36 @@ const MODEL_ORDER = ["baseline", "sarimax", "classical_best", "lstm"];
 // scattering the translation across every lookup below.
 const FAMILY_TO_MODEL_KEY = { classical: "classical_best", statistical: "sarimax", deep: "lstm", baseline: "baseline" };
 
+const GRID_VARIANTS = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
+const ITEM_VARIANTS = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.25 } } };
+
 function MetricChart({ metric, entry }) {
   const winnerKey = FAMILY_TO_MODEL_KEY[entry.winner_family] || "baseline";
   const data = MODEL_ORDER
     .filter((key) => entry.models[key]?.val)
     .map((key) => ({ key, name: MODEL_META[key].label, r2: entry.models[key].val.r2 }));
+  const Icon = metric.icon;
 
   return (
-    <div className="card metric-chart-card">
+    <motion.div className="card metric-chart-card" variants={ITEM_VARIANTS}>
       <div className="metric-chart-head">
-        <strong>{metric.label}</strong>
-        <span className="muted">winner: {MODEL_META[winnerKey].label}</span>
+        <strong><Icon size={14} aria-hidden="true" className="metric-chart-icon" /> {metric.label}</strong>
+        <span className="muted winner-tag"><Trophy size={12} aria-hidden="true" /> {MODEL_META[winnerKey].label}</span>
       </div>
-      <BarChart width={240} height={140} data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+      <BarChart width={240} height={140} data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--gridline)" />
         <XAxis dataKey="name" tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={{ stroke: "var(--baseline)" }} tickLine={false} />
-        <YAxis tick={{ fill: "var(--text-secondary)", fontSize: 11 }} axisLine={false} tickLine={false} width={34} />
+        {/* width/tickFormatter: a bare numeric width wasn't wide enough for
+            recharts' right-anchored tick text (e.g. "-0.30"), which clipped
+            off the leading digit/sign -- fixing a pre-existing, not newly
+            introduced, rendering bug caught during this redesign's visual QA. */}
+        <YAxis
+          tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+          axisLine={false}
+          tickLine={false}
+          width={42}
+          tickFormatter={(v) => v.toFixed(2)}
+        />
         <ReferenceLine y={0} stroke="var(--baseline)" />
         <Tooltip
           formatter={(v) => [v.toFixed(3), "val R²"]}
@@ -47,7 +63,7 @@ function MetricChart({ metric, entry }) {
           ))}
         </Bar>
       </BarChart>
-    </div>
+    </motion.div>
   );
 }
 
@@ -62,8 +78,9 @@ function MetricsTable({ metrics }) {
         </tr>
       </thead>
       <tbody>
-        {METRICS.map((m) => {
+        {MODEL_PERFORMANCE_METRICS.map((m) => {
           const entry = metrics[m.key];
+          if (!entry) return null;
           const winnerKey = FAMILY_TO_MODEL_KEY[entry.winner_family] || "baseline";
           return (
             <tr key={m.key}>
@@ -92,14 +109,27 @@ export default function ModelMetricsSection({ modelMetrics }) {
       </div>
       {!modelMetrics ? (
         <p className="muted">No training run has completed yet.</p>
-      ) : asTable ? (
-        <MetricsTable metrics={modelMetrics.metrics} />
       ) : (
-        <div className="metric-chart-grid">
-          {METRICS.map((m) => (
-            <MetricChart key={m.key} metric={m} entry={modelMetrics.metrics[m.key]} />
-          ))}
-        </div>
+        <AnimatePresence mode="wait">
+          {asTable ? (
+            <motion.div key="table" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+              <MetricsTable metrics={modelMetrics.metrics} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="chart"
+              className="metric-chart-grid"
+              variants={GRID_VARIANTS}
+              initial="hidden"
+              animate="show"
+              exit={{ opacity: 0 }}
+            >
+              {MODEL_PERFORMANCE_METRICS.map((m) => (
+                modelMetrics.metrics[m.key] ? <MetricChart key={m.key} metric={m} entry={modelMetrics.metrics[m.key]} /> : null
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       )}
     </div>
   );
