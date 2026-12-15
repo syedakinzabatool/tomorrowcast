@@ -2,7 +2,13 @@ name: Hourly ingestion and agents
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    # Offset off :00 deliberately -- GitHub's own docs warn the top of
+    # every hour is the most congested moment for scheduled Actions across
+    # the whole platform (every repo using "0 * * * *" queues at once), and
+    # a scheduled run can be delayed or silently dropped under that load.
+    # Moving to :17 avoids that specific pile-up; see Section 11 of the
+    # final report for the drift_log gap this was starving.
+    - cron: "17 * * * *"
   workflow_dispatch: {}
 
 permissions:

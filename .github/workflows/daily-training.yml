@@ -7,7 +7,9 @@ name: Daily training and report
 # exists separately (see PLAN.md Phase 0).
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # Offset off :00 for the same reason as hourly.yml -- GitHub's
+    # scheduled-Actions queue is most congested at the top of every hour.
+    - cron: "13 3 * * *"
   workflow_dispatch: {}
 
 permissions:
