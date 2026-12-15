@@ -94,6 +94,8 @@ def test_best_candidate_per_metric_follows_highest_val_r2_policy():
     family with the highest val R^2 per metric, purely from the three
     families' metrics.csv files (no Hopsworks dependency) -- safe to call
     directly."""
+    if not all((METRICS_DIR / f"{f}.csv").exists() for f in ("statistical", "classical", "deep")):
+        pytest.skip(f"{METRICS_DIR} does not have all 3 family metrics.csv files")
     from training.promote import ALL_METRICS, FAMILY_CANDIDATE, _family_val_r2, best_candidate_per_metric
 
     per_family = {f: _family_val_r2(f) for f in FAMILY_CANDIDATE}
@@ -115,6 +117,8 @@ def test_best_candidate_per_metric_matches_deployed_winner_family(dashboard_metr
     for all 7 targets -- confirms the documented selection policy is what
     actually got promoted and deployed, not just what the function would
     pick in the abstract."""
+    if not all((METRICS_DIR / f"{f}.csv").exists() for f in ("statistical", "classical", "deep")):
+        pytest.skip(f"{METRICS_DIR} does not have all 3 family metrics.csv files")
     from training.promote import ALL_METRICS, best_candidate_per_metric
 
     best = best_candidate_per_metric()
