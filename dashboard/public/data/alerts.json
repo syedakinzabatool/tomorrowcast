@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-16T14:29:44.357375",
+    "target_timestamp": "2026-12-17T14:29:44.357375",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 235 tomorrow, which is in the \u201cunhealthy\u201d range. People with respiratory or heart conditions, the elderly, children, and anyone sensitive to pollution should limit prolonged outdoor activities and consider staying indoors where possible. If you need to be outside, wearing a properly fitted mask can help reduce exposure. Stay informed and take precautions to protect your health.",
+      "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 234\u202f(\u201cunhealthy\u201d) on 17\u202fDecember, posing a serious risk for asthma, heart\u2011lung patients, children, pregnant people and the elderly. Stay indoors with windows and doors closed, run air\u2011conditioners or fans on recirculation mode, and use HEPA or N\u201195 masks if you must go outside; keep rescue inhalers and any prescribed heart\u2011lung medication readily available. Monitor symptoms closely and seek medical attention promptly if breathing becomes difficult, chest pain worsens, or you notice any unusual discomfort.",
+      "outdoor_workers": "Alert: The forecasted air\u2011quality index for today is 235 (unhealthy). All outdoor workers should wear N95 or higher\u2011rated respirators, limit exposure by taking frequent breaks in shaded or indoor areas, and stay well\u2011hydrated. If possible, postpone non\u2011essential tasks such as painting, sanding, or heavy lifting until the air improves, and monitor local AQI updates throughout the shift."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-16T06:02:35.406013",
     "target_timestamp": "2026-12-17T06:02:35.406013",
     "triggered": [
