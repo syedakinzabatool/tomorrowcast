@@ -1,5 +1,37 @@
 [
   {
+    "generated_at": "2026-12-17T06:12:54.972720",
+    "agent": "weather_report",
+    "audience": null,
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 913.4984016418457
+  },
+  {
+    "generated_at": "2026-12-17T06:12:54.972720",
+    "agent": "alert",
+    "audience": "outdoor_workers",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 590.266227722168
+  },
+  {
+    "generated_at": "2026-12-17T06:12:54.972720",
+    "agent": "alert",
+    "audience": "sensitive_groups",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 670.194149017334
+  },
+  {
+    "generated_at": "2026-12-17T06:12:54.972720",
+    "agent": "alert",
+    "audience": "general_public",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 570.2528953552246
+  },
+  {
     "generated_at": "2026-12-17T00:19:35.526309",
     "agent": "weather_report",
     "audience": null,
