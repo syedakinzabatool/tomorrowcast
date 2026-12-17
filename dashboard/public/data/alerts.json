@@ -1,5 +1,25 @@
 [
   {
+    "generated_at": "2026-12-17T13:23:30.906713",
+    "target_timestamp": "2026-12-18T13:23:30.906713",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy"
+      ]
+    ],
+    "alerts": {
+      "general_public": "Air quality in Lahore is expected to reach an AQI of about 175 tomorrow, which is above the \u201cunhealthy\u201d level. People, especially children, the elderly and those with breathing problems, should limit prolonged outdoor activities and consider using masks if they need to be outside. Keep windows closed where possible and stay hydrated.",
+      "sensitive_groups": "Alert: The forecasted AQI for Lahore tomorrow is 174 (unhealthy), posing a risk to asthma, respiratory or heart patients, children, pregnant people, and the elderly. Stay indoors with windows and doors closed, use air\u2011conditioners or air purifiers on clean\u2011air mode, and wear an N95 mask if you must go outside; avoid any outdoor exercise or strenuous activity. Keep rescue inhalers and other prescribed medications handy, monitor symptoms closely, and seek medical attention promptly if breathing difficulties or chest pain develop.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 175 today, which is in the \u201cunhealthy\u201d range. All outdoor workers should wear a properly fitted N95 (or higher) mask, limit strenuous activity, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Stay well\u2011hydrated, keep a bottle of water handy, and watch for symptoms such as coughing, throat irritation or shortness of breath; if they appear, seek medical advice promptly. If possible, postpone the most physically demanding tasks until the air quality improves."
+    },
+    "providers": {
+      "general_public": "groq",
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-17T09:52:09.018107",
     "target_timestamp": "2026-12-18T09:52:09.018107",
     "triggered": [
@@ -375,24 +395,6 @@
     "alerts": {
       "sensitive_groups": "The forecast AQI for Lahore will reach 144\u202f(\u201cunhealthy for sensitive groups\u201d) over the next 24\u202fhours. People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run an air purifier or fan on a clean\u2011air setting; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers or heart medication nearby, stay well\u2011hydrated, and seek medical attention promptly if symptoms worsen.",
       "outdoor_workers": "Alert: The air quality today is forecast at AQI\u202f144 (unhealthy for sensitive groups). All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak traffic hours, and take frequent breaks in shaded or indoor areas. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-10T20:26:21.035373",
-    "target_timestamp": "2026-12-11T20:26:21.035373",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of\u202f144 (unhealthy for sensitive groups) tomorrow. Stay indoors, keep windows and doors closed, and run air\u2011conditioners or fans on recirculation mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart\u2011medication, and any pregnancy\u2011related health supplies nearby, and seek medical attention promptly if you experience worsening breathing or chest discomfort.",
-      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of 144 today, which is unhealthy for sensitive groups. All outdoor workers should wear N\u201195 or equivalent respirators, take frequent breaks in shaded or indoor areas, and limit strenuous activity whenever possible. Keep hydrated, monitor any breathing discomfort, and if symptoms appear, seek medical attention promptly."
     },
     "providers": {
       "sensitive_groups": "groq",
