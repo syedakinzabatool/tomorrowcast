@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T18:34:37.034816",
-  "target_timestamp": "2026-12-20T18:34:37.034816",
+  "generated_at": "2026-12-20T01:12:29.686254",
+  "target_timestamp": "2026-12-21T01:12:29.686254",
   "metrics": {
     "aqi": {
       "value": 142.24460402392305,
@@ -54,7 +54,7 @@
       ]
     },
     "temperature": {
-      "value": 14.841777283254649,
+      "value": 14.841777283254642,
       "family": "statistical",
       "model_version": 1,
       "recent": [
@@ -154,10 +154,10 @@
           "v": 0.0
         }
       ],
-      "rain_probability_pct": 0
+      "rain_probability_pct": 6
     },
     "humidity": {
-      "value": 73.11113695572705,
+      "value": 73.11113695572706,
       "family": "classical",
       "model_version": 1,
       "recent": [
@@ -259,7 +259,7 @@
       ]
     },
     "wind": {
-      "value": 3.8143523138441244,
+      "value": 3.81435210583508,
       "family": "deep",
       "model_version": 1,
       "recent": [
