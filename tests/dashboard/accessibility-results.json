@@ -85,15 +85,9 @@
           "fg": "rgb(102, 102, 102)",
           "bg": "rgb(255, 255, 255)"
         },
-        "statusGoodBadge": {
-          "fg": "rgb(255, 255, 255)",
-          "bg": "rgb(10, 172, 35)"
-        },
+        "statusGoodBadge": null,
         "statusWarningBadge": null,
-        "statusSeriousBadge": {
-          "fg": "rgb(255, 255, 255)",
-          "bg": "rgb(241, 138, 89)"
-        },
+        "statusSeriousBadge": null,
         "statusCriticalBadge": null,
         "sidebarActiveLabel": {
           "fg": "rgb(25, 25, 25)",
@@ -104,38 +98,7 @@
           "bg": "rgb(255, 255, 255)"
         }
       },
-      "badgeStructure": [
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-serious"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        }
-      ]
+      "badgeStructure": []
     },
     "dark": {
       "tabSequence": [
@@ -222,15 +185,9 @@
           "fg": "rgb(156, 156, 156)",
           "bg": "rgb(25, 25, 25)"
         },
-        "statusGoodBadge": {
-          "fg": "rgb(255, 255, 255)",
-          "bg": "rgb(10, 172, 35)"
-        },
+        "statusGoodBadge": null,
         "statusWarningBadge": null,
-        "statusSeriousBadge": {
-          "fg": "rgb(255, 255, 255)",
-          "bg": "rgb(241, 138, 89)"
-        },
+        "statusSeriousBadge": null,
         "statusCriticalBadge": null,
         "sidebarActiveLabel": {
           "fg": "rgb(239, 239, 239)",
@@ -241,38 +198,7 @@
           "bg": "rgb(25, 25, 25)"
         }
       },
-      "badgeStructure": [
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-serious"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        },
-        {
-          "hasSvgIcon": true,
-          "hasTextLabel": true,
-          "className": "status-badge status-good"
-        }
-      ]
+      "badgeStructure": []
     }
   },
   "contrastReport": {
@@ -286,16 +212,6 @@
         "fg": "rgb(102, 102, 102)",
         "bg": "rgb(255, 255, 255)",
         "ratio": 5.74
-      },
-      "statusGoodBadge": {
-        "fg": "rgb(255, 255, 255)",
-        "bg": "rgb(10, 172, 35)",
-        "ratio": 3.03
-      },
-      "statusSeriousBadge": {
-        "fg": "rgb(255, 255, 255)",
-        "bg": "rgb(241, 138, 89)",
-        "ratio": 2.46
       },
       "sidebarActiveLabel": {
         "fg": "rgb(25, 25, 25)",
@@ -318,16 +234,6 @@
         "fg": "rgb(156, 156, 156)",
         "bg": "rgb(25, 25, 25)",
         "ratio": 6.4
-      },
-      "statusGoodBadge": {
-        "fg": "rgb(255, 255, 255)",
-        "bg": "rgb(10, 172, 35)",
-        "ratio": 3.03
-      },
-      "statusSeriousBadge": {
-        "fg": "rgb(255, 255, 255)",
-        "bg": "rgb(241, 138, 89)",
-        "ratio": 2.46
       },
       "sidebarActiveLabel": {
         "fg": "rgb(239, 239, 239)",
