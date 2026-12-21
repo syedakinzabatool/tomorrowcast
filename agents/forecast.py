@@ -12,10 +12,12 @@ Run as a script: `.venv/Scripts/python.exe -m agents.forecast`
 """
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timezone
 
 import pandas as pd
 
+from agents.config import STALENESS_WARNING_HOURS
 from agents.logs import log_forecast
 from agents.model_registry import forecast_all
 from common.config import FORECAST_HORIZON_HOURS, METRICS
@@ -32,9 +34,28 @@ def _load_history() -> pd.DataFrame:
     return history.sort_values("timestamp").reset_index(drop=True)
 
 
-def run(history: pd.DataFrame | None = None) -> dict:
+def _staleness_hours(history: pd.DataFrame) -> float:
+    # Hopsworks hands back `timestamp` tz-aware on a live read but ingestion
+    # writes it tz-naive -- normalize via `utc=True` rather than assuming
+    # either way (same lesson agents/drift.py's _recently_triggered already
+    # learned: comparing a naive and an aware Timestamp raises, not coerces).
+    latest = pd.to_datetime(history["timestamp"], utc=True).max()
+    now = pd.Timestamp.now(tz="UTC")
+    return (now - latest).total_seconds() / 3600
+
+
+def run(history: pd.DataFrame | None = None, run_id: str | None = None) -> dict:
     if history is None:
         history = _load_history()
+    if run_id is None:
+        run_id = str(uuid.uuid4())
+
+    staleness_hours = _staleness_hours(history)
+    stale = staleness_hours > STALENESS_WARNING_HOURS
+    if stale:
+        print(f"WARNING: Forecast Agent: latest feature data is {staleness_hours:.1f}h old "
+              f"(> {STALENESS_WARNING_HOURS}h threshold) -- forecasting from stale data, "
+              f"not blocking the run.")
 
     results = forecast_all(history)
 
@@ -51,6 +72,7 @@ def run(history: pd.DataFrame | None = None) -> dict:
     row = {
         "timestamp": origin_ts,
         "target_timestamp": target_ts,
+        "run_id": run_id,
     }
     for metric in METRICS:
         row[f"{metric}_forecast"] = results[metric]["value"]
@@ -81,6 +103,9 @@ def run(history: pd.DataFrame | None = None) -> dict:
         "target_timestamp": row["target_timestamp"],
         "forecasts": results,
         "history": history,
+        "stale": stale,
+        "staleness_hours": staleness_hours,
+        "run_id": run_id,
     }
 
 

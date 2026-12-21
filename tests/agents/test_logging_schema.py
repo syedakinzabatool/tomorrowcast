@@ -47,14 +47,33 @@ def test_log002_successful_call_logs_prompt_response_latency_provider_status(mon
     sink = []
     monkeypatch.setattr(logs, "get_or_create_feature_group", lambda **kw: _CapturingFG(sink))
     logs.log_agent_call(agent="alert", status="success", provider_used="groq",
-                         latency_ms=250.0, prompt="p", response="r")
+                         latency_ms=250.0, prompt="p", response="r", run_id="abc-123",
+                         metric="aqi", threshold="hazardous", audience="general_public")
     row = sink[0]
-    for field in ("call_id", "timestamp", "agent", "status", "provider_used", "latency_ms", "prompt", "response", "error"):
-        assert field in row  # matches the real agent_call_log v2 schema confirmed via live read
+    for field in ("call_id", "timestamp", "agent", "status", "provider_used", "latency_ms", "prompt", "response",
+                   "error", "run_id", "metric", "threshold", "audience"):
+        assert field in row  # matches the real agent_call_log v3 schema
     assert row["status"] == "success" and row["provider_used"] == "groq"
     assert row["prompt"] == "p" and row["response"] == "r"
-    # Gap, consistent across this QA pass: no run-id/correlation-id column.
-    assert "run_id" not in row
+    # Fixed (AA-012): run_id/metric/threshold/audience are now real columns,
+    # not just free text embedded in `prompt`.
+    assert row["run_id"] == "abc-123"
+    assert row["metric"] == "aqi" and row["threshold"] == "hazardous" and row["audience"] == "general_public"
+
+
+# v3's new optional columns (run_id/metric/threshold/audience) must follow
+# the exact same "never None" rule as the pre-existing optional columns
+# (see log_agent_call's docstring) -- an all-null column on a brand-new
+# feature group still can't have its Arrow type inferred.
+
+def test_log002b_new_v3_optional_fields_default_to_empty_string_not_none(monkeypatch):
+    sink = []
+    monkeypatch.setattr(logs, "get_or_create_feature_group", lambda **kw: _CapturingFG(sink))
+    logs.log_agent_call(agent="weather_report", status="success")
+    row = sink[0]
+    for field in ("run_id", "metric", "threshold", "audience"):
+        assert row[field] == ""
+        assert row[field] is not None
 
 
 # --- LOG-003 LLM failure logging ---
@@ -88,14 +107,13 @@ def test_log004_data_and_model_drift_events_each_log_full_fields(monkeypatch):
 
 
 # --- LOG-005 Correlation ID ---
-# Confirmed NOT IMPLEMENTED: no run_id/correlation_id field exists anywhere
-# across forecast_ledger, agent_call_log, or drift_log (verified via a live
-# schema read of all three during this QA pass, and by code reading of
-# agents/logs.py). There is no way to join "this run's" forecast row to
-# "this run's" agent_call_log/drift_log rows except by nearby timestamps --
-# a real, worth-flagging debugging gap, not re-diagnosing a new issue.
+# Fixed (was NOT IMPLEMENTED, confirmed via a live schema read of all three
+# feature groups plus code reading): forecast_ledger/agent_call_log/
+# drift_log now all accept and store a shared `run_id`, closing the "no way
+# to join this run's rows except by nearby timestamps" gap (AG-008/009,
+# FA-005/006, WR-010, DA-009).
 
-def test_log005_no_correlation_id_field_in_any_log_row(monkeypatch):
+def test_log005_shared_run_id_links_all_three_log_rows(monkeypatch):
     sink_forecast, sink_call, sink_drift = [], [], []
     monkeypatch.setattr(logs, "get_or_create_feature_group",
                          lambda **kw: _CapturingFG({
@@ -103,13 +121,14 @@ def test_log005_no_correlation_id_field_in_any_log_row(monkeypatch):
                              "agent_call_log": sink_call,
                              "drift_log": sink_drift,
                          }[kw["name"]]))
-    logs.log_forecast({"timestamp": pd.Timestamp("2026-01-01"), "target_timestamp": pd.Timestamp("2026-01-02")})
-    logs.log_agent_call(agent="alert", status="success")
-    logs.log_drift(metric="aqi", drift_type="data", statistic=0.1, threshold=0.05, triggered=False, action="none")
+    run_id = "run-xyz-789"
+    logs.log_forecast({"timestamp": pd.Timestamp("2026-01-01"), "target_timestamp": pd.Timestamp("2026-01-02"), "run_id": run_id})
+    logs.log_agent_call(agent="alert", status="success", run_id=run_id)
+    logs.log_drift(metric="aqi", drift_type="data", statistic=0.1, threshold=0.05, triggered=False, action="none", run_id=run_id)
 
     for sink in (sink_forecast, sink_call, sink_drift):
         row = sink[0]
-        assert "run_id" not in row and "correlation_id" not in row
+        assert row["run_id"] == run_id
 
 
 # --- LOG-006 Secret redaction ---

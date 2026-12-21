@@ -24,6 +24,7 @@ them back to `main` so the dashboard's data updates each run.
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -53,9 +54,27 @@ def _iso(ts) -> str | None:
     return pd.Timestamp(ts).isoformat()
 
 
+def _sanitize_nan(obj):
+    """Replace non-finite floats (NaN/Infinity/-Infinity) with None.
+
+    Python's json.dumps emits bare NaN/Infinity tokens by default, which
+    are not valid JSON -- the browser's JSON.parse() throws on them, which
+    previously took down an entire exported object (e.g. a NaN precipitation
+    forecast broke every metric card, not just precipitation).
+    """
+    if isinstance(obj, float):
+        return None if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, dict):
+        return {k: _sanitize_nan(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_nan(v) for v in obj]
+    return obj
+
+
 def _write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, default=float), encoding="utf-8")
+    data = _sanitize_nan(data)
+    path.write_text(json.dumps(data, indent=2, default=float, allow_nan=False), encoding="utf-8")
 
 
 def _read_json(path: Path, default):
@@ -110,6 +129,9 @@ def _export_forecast(state: dict) -> None:
     _write_json(DATA_DIR / "forecast.json", {
         "generated_at": _iso(state["timestamp"]),
         "target_timestamp": _iso(state["target_timestamp"]),
+        "stale": state.get("stale", False),
+        "staleness_hours": state.get("staleness_hours"),
+        "run_id": state.get("run_id"),
         "metrics": metrics,
     })
 
@@ -196,23 +218,27 @@ def _export_agent_activity(state: dict) -> None:
     brief's dashboard requirement for an Agent Activity panel showing
     "failed agent calls", which until now was only inferable indirectly
     from an alert's own per-audience provider tag."""
+    run_id = state.get("run_id")
     new_entries = [
         {"generated_at": _iso(state["timestamp"]), "agent": c["agent"], "audience": c.get("audience"),
-         "provider": c["provider"], "status": c["status"], "latency_ms": c.get("latency_ms")}
+         "provider": c["provider"], "status": c["status"], "latency_ms": c.get("latency_ms"),
+         "metric": c.get("metric"), "threshold": c.get("threshold"), "run_id": run_id}
         for c in state.get("alert_calls", [])
     ]
     if "report_status" in state:
         new_entries.append({
             "generated_at": _iso(state["timestamp"]), "agent": "weather_report", "audience": None,
             "provider": state.get("report_provider"), "status": state["report_status"],
-            "latency_ms": state.get("report_latency_ms"),
+            "latency_ms": state.get("report_latency_ms"), "metric": None, "threshold": None,
+            "run_id": run_id,
         })
     team_alert = state.get("drift_team_alert")
     if team_alert:
         new_entries.append({
-            "generated_at": _iso(state["timestamp"]), "agent": "drift", "audience": None,
+            "generated_at": _iso(state["timestamp"]), "agent": "drift", "audience": "team",
             "provider": team_alert.get("provider"), "status": team_alert.get("status"),
-            "latency_ms": team_alert.get("latency_ms"),
+            "latency_ms": team_alert.get("latency_ms"), "metric": None, "threshold": None,
+            "run_id": run_id,
         })
     if not new_entries:
         return

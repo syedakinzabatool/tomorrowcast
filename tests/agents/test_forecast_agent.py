@@ -134,26 +134,39 @@ def test_fa005_fa006_ledger_row_has_required_fields(monkeypatch):
     logged = []
     monkeypatch.setattr(forecast, "log_forecast", lambda row: logged.append(row))
 
-    forecast.run(_history_df())
+    forecast.run(_history_df(), run_id="run-abc")
     row = logged[0]
 
     assert "timestamp" in row and "target_timestamp" in row
     for metric in METRICS:
         assert row[f"{metric}_forecast"] == 3.3
         assert row[f"{metric}_model_version"] == 2
-    # Gap, consistent with AG-009/LOG-005: no run-id field on the ledger row.
-    assert "run_id" not in row
+    # Fixed (was a gap consistent with AG-009/LOG-005): the ledger row now
+    # carries the run_id the caller (agents/graph.py) generated this run.
+    assert row["run_id"] == "run-abc"
 
 
 # --- FA-007 Stale feature detection ---
-# Confirmed via code reading (agents/forecast.py, agents/model_registry.py):
-# there is NO check anywhere comparing history's latest timestamp against
-# wall-clock "now". A stale feature set (e.g. ingestion stopped running)
-# still produces a forecast with no warning, refusal, or "stale" flag.
-# Demonstrated below: 10-day-old history still forecasts silently.
+# Fixed: forecast.run() now compares history's latest timestamp against
+# wall-clock "now" (agents.forecast._staleness_hours) and flags `stale`/
+# `staleness_hours` in its result -- without blocking the run, matching
+# this project's "warn loudly, never hard-fail" convention elsewhere
+# (agents/drift.py's cooldown, the Phase 3 stale-targets fix). The flag is
+# NOT written to the forecast_ledger row itself (no live Hopworks schema
+# change needed for a dashboard-only signal) -- it flows instead through
+# agents/graph.py's state into dashboard/export_data.py's forecast.json.
 
-def test_fa007_stale_history_is_not_flagged(monkeypatch):
-    stale_history = _history_df(start="2025-12-01")  # ~10+ days old relative to "today" in this suite
+def _recent_history_df(n=48, hours_old=0):
+    end = pd.Timestamp.now(tz="UTC").tz_localize(None) - pd.Timedelta(hours=hours_old)
+    idx = pd.date_range(end=end, periods=n, freq="h")
+    data = {"timestamp": idx}
+    for metric in METRICS:
+        data[f"{metric}_value"] = np.linspace(1, 2, n)
+    return pd.DataFrame(data)
+
+
+def test_fa007_fresh_history_is_not_flagged_stale(monkeypatch):
+    fresh_history = _recent_history_df(hours_old=1)  # well within STALENESS_WARNING_HOURS
     fake_results = {m: {"value": 1.0, "family": "classical", "model_version": 1} for m in METRICS}
     fake_results["wind_direction"] = {"value": 1.0, "family": "classical", "model_version": 1}
     monkeypatch.setattr(forecast, "forecast_all", lambda history: fake_results)
@@ -161,9 +174,28 @@ def test_fa007_stale_history_is_not_flagged(monkeypatch):
     logged = []
     monkeypatch.setattr(forecast, "log_forecast", lambda row: logged.append(row))
 
-    out = forecast.run(stale_history)  # no exception, no warning field anywhere
-    assert "stale" not in logged[0]
-    assert out["forecasts"] is fake_results
+    out = forecast.run(fresh_history)
+
+    assert out["stale"] is False
+    assert out["staleness_hours"] < 2
+    assert "stale" not in logged[0]  # never written to the Hopsworks ledger row
+
+
+def test_fa007_old_history_is_flagged_stale_without_raising(monkeypatch, capsys):
+    stale_history = _recent_history_df(hours_old=240)  # 10 days old
+    fake_results = {m: {"value": 1.0, "family": "classical", "model_version": 1} for m in METRICS}
+    fake_results["wind_direction"] = {"value": 1.0, "family": "classical", "model_version": 1}
+    monkeypatch.setattr(forecast, "forecast_all", lambda history: fake_results)
+    monkeypatch.setattr(forecast, "fetch_precipitation_probability_at", lambda ts: None)
+    logged = []
+    monkeypatch.setattr(forecast, "log_forecast", lambda row: logged.append(row))
+
+    out = forecast.run(stale_history)  # must not raise
+
+    assert out["stale"] is True
+    assert out["staleness_hours"] > 200
+    assert out["forecasts"] is fake_results  # forecasting still proceeds
+    assert "WARNING" in capsys.readouterr().out
 
 
 # --- FA-008 Invalid prediction handling ---

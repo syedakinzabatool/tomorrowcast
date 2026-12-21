@@ -166,15 +166,16 @@ def test_wr008_force_report_routes_to_weather_report_regardless_of_alert():
 
 def test_wr008_full_graph_runs_weather_report_when_forced(monkeypatch):
     calls = {"wr": 0}
-    monkeypatch.setattr(graph.forecast, "run", lambda history: {
+    monkeypatch.setattr(graph.forecast, "run", lambda history, run_id=None: {
         "history": None, "timestamp": 1, "target_timestamp": 2, "forecasts": {},
+        "stale": False, "staleness_hours": 0.0,
     })
-    monkeypatch.setattr(graph.alert, "run", lambda f, t, tt: {
+    monkeypatch.setattr(graph.alert, "run", lambda f, t, tt, run_id=None: {
         "triggered": [], "alerts": {}, "providers": {}, "new_alert": False, "calls": []})
-    monkeypatch.setattr(graph.drift, "run", lambda h: {
+    monkeypatch.setattr(graph.drift, "run", lambda h, run_id=None: {
         "triggered": [], "dispatched": False, "results": {}, "team_alert": None})
 
-    def fake_wr_run(f, tgt, alerts):
+    def fake_wr_run(f, tgt, alerts, run_id=None):
         calls["wr"] += 1
         return {"report": "r", "provider": "template", "latency_ms": 0.0, "status": "template"}
     monkeypatch.setattr(graph.weather_report, "run", fake_wr_run)
@@ -191,16 +192,17 @@ def test_wr009_new_alert_routes_to_weather_report_without_force():
 
 def test_wr009_full_graph_runs_weather_report_on_new_alert(monkeypatch):
     calls = {"wr": 0}
-    monkeypatch.setattr(graph.forecast, "run", lambda history: {
+    monkeypatch.setattr(graph.forecast, "run", lambda history, run_id=None: {
         "history": None, "timestamp": 1, "target_timestamp": 2, "forecasts": {},
+        "stale": False, "staleness_hours": 0.0,
     })
-    monkeypatch.setattr(graph.alert, "run", lambda f, t, tt: {
+    monkeypatch.setattr(graph.alert, "run", lambda f, t, tt, run_id=None: {
         "triggered": [("aqi", "hazardous")], "alerts": {"general_public": "x"},
         "providers": {"general_public": "groq"}, "new_alert": True, "calls": []})
-    monkeypatch.setattr(graph.drift, "run", lambda h: {
+    monkeypatch.setattr(graph.drift, "run", lambda h, run_id=None: {
         "triggered": [], "dispatched": False, "results": {}, "team_alert": None})
 
-    def fake_wr_run(f, tgt, alerts):
+    def fake_wr_run(f, tgt, alerts, run_id=None):
         calls["wr"] += 1
         return {"report": "r", "provider": "template", "latency_ms": 0.0, "status": "template"}
     monkeypatch.setattr(graph.weather_report, "run", fake_wr_run)
@@ -216,12 +218,13 @@ def test_wr010_report_log_has_required_fields_on_success(monkeypatch):
     monkeypatch.setattr(weather_report, "generate", lambda prompt, system: ("the report", "gemini"))
     monkeypatch.setattr(weather_report, "log_agent_call", lambda **kw: logged.append(kw))
 
-    weather_report.run(_forecasts(), "2026-01-02")
+    weather_report.run(_forecasts(), "2026-01-02", run_id="run-ghi")
     call = logged[0]
     assert call["agent"] == "weather_report"
     assert call["status"] == "success"
     assert call["provider_used"] == "gemini"
     assert call["prompt"] and call["response"] == "the report"
     assert "latency_ms" in call
-    # Gap consistent with LOG-005/AG-009: no run-id field logged here either.
-    assert "run_id" not in call
+    # Fixed, consistent with LOG-005/AG-009: the caller's run_id now flows
+    # through to the logged call.
+    assert call["run_id"] == "run-ghi"

@@ -53,7 +53,7 @@ from agents.config import (
     MODEL_DRIFT_RMSE_RATIO,
     MODEL_DRIFT_WINDOW_HOURS,
 )
-from agents.logs import FORECAST_LEDGER_VERSION, log_agent_call, log_drift
+from agents.logs import DRIFT_LOG_VERSION, FORECAST_LEDGER_VERSION, log_agent_call, log_drift
 from agents.model_registry import get_promoted_metadata
 from common.config import METRICS, optional_env
 from common.hopsworks_client import get_feature_store, get_model_registry
@@ -88,8 +88,10 @@ def _build_team_alert_prompt(triggered_metrics: list[tuple[str, str, dict]], dis
     return "\n".join(lines)
 
 
-def _notify_team(triggered_metrics: list[tuple[str, str, dict]], dispatched: bool) -> dict:
+def _notify_team(triggered_metrics: list[tuple[str, str, dict]], dispatched: bool, run_id: str | None = None) -> dict:
     prompt = _build_team_alert_prompt(triggered_metrics, dispatched)
+    metric_field = ",".join(m for m, _, _ in triggered_metrics)
+    threshold_field = ",".join(t for _, t, _ in triggered_metrics)
     t0 = time.time()
     try:
         text, provider = generate(prompt, _TEAM_ALERT_SYSTEM_PROMPT)
@@ -98,6 +100,8 @@ def _notify_team(triggered_metrics: list[tuple[str, str, dict]], dispatched: boo
         log_agent_call(
             agent="drift", status=status, provider_used=provider,
             latency_ms=latency_ms, prompt=prompt, response=text,
+            run_id=run_id, metric=metric_field, threshold=threshold_field,
+            audience="team",
         )
     except LLMUnavailable as exc:
         latency_ms = (time.time() - t0) * 1000
@@ -107,6 +111,8 @@ def _notify_team(triggered_metrics: list[tuple[str, str, dict]], dispatched: boo
         log_agent_call(
             agent="drift", status=status, latency_ms=latency_ms,
             prompt=prompt, response=text, error=str(exc),
+            run_id=run_id, metric=metric_field, threshold=threshold_field,
+            audience="team",
         )
     # Shape matches agents/alert.py's `calls` entries (agent/provider/status/
     # latency_ms) so dashboard/export_data.py's _export_agent_activity can
@@ -201,10 +207,10 @@ def _dispatch_training_workflow(reason: str) -> bool:
         return False
 
 
-def run(history: pd.DataFrame) -> dict:
+def run(history: pd.DataFrame, run_id: str | None = None) -> dict:
     mr = get_model_registry()
     ledger = _read_fg_or_empty("forecast_ledger", version=FORECAST_LEDGER_VERSION)
-    drift_log_history = _read_fg_or_empty("drift_log")
+    drift_log_history = _read_fg_or_empty("drift_log", version=DRIFT_LOG_VERSION)
     train_data = load_train_val_test()
 
     triggered_metrics = []
@@ -231,16 +237,16 @@ def run(history: pd.DataFrame) -> dict:
         reason = ", ".join(f"{m}:{t}" for m, t, _ in triggered_metrics)
         dispatch_this_run = _dispatch_training_workflow(reason)
 
-    team_alert = _notify_team(triggered_metrics, dispatch_this_run) if triggered_metrics else None
+    team_alert = _notify_team(triggered_metrics, dispatch_this_run, run_id=run_id) if triggered_metrics else None
 
     for metric, drift_type, check in triggered_metrics:
         action = "triggered_training" if dispatch_this_run else "logged"
-        log_drift(metric=metric, drift_type=drift_type, statistic=check["statistic"], threshold=check["threshold"], triggered=True, action=action)
+        log_drift(metric=metric, drift_type=drift_type, statistic=check["statistic"], threshold=check["threshold"], triggered=True, action=action, run_id=run_id)
     for metric in METRICS:
         for drift_type in ("data_drift", "model_drift"):
             check = results[metric][drift_type]
             if check is not None and not check["triggered"]:
-                log_drift(metric=metric, drift_type=drift_type.split("_")[0], statistic=check["statistic"], threshold=check["threshold"], triggered=False, action="none")
+                log_drift(metric=metric, drift_type=drift_type.split("_")[0], statistic=check["statistic"], threshold=check["threshold"], triggered=False, action="none", run_id=run_id)
 
     if not triggered_metrics:
         print("Drift Agent: no data or model drift crossed threshold.")

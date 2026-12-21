@@ -20,6 +20,7 @@ run, i.e. force_report=False -- weather_report only runs if an alert fired).
 """
 from __future__ import annotations
 
+import uuid
 from typing import TypedDict
 
 import pandas as pd
@@ -29,10 +30,13 @@ from agents import alert, drift, forecast, weather_report
 
 
 class AgentState(TypedDict, total=False):
+    run_id: str
     history: pd.DataFrame
     timestamp: pd.Timestamp
     target_timestamp: pd.Timestamp
     forecasts: dict
+    stale: bool
+    staleness_hours: float
     triggered: list
     alerts: dict
     alert_providers: dict
@@ -50,17 +54,19 @@ class AgentState(TypedDict, total=False):
 
 
 def _forecast_node(state: AgentState) -> dict:
-    result = forecast.run(state.get("history"))
+    result = forecast.run(state.get("history"), run_id=state.get("run_id"))
     return {
         "history": result["history"],
         "timestamp": result["timestamp"],
         "target_timestamp": result["target_timestamp"],
         "forecasts": result["forecasts"],
+        "stale": result["stale"],
+        "staleness_hours": result["staleness_hours"],
     }
 
 
 def _alert_node(state: AgentState) -> dict:
-    result = alert.run(state["forecasts"], state["timestamp"], state["target_timestamp"])
+    result = alert.run(state["forecasts"], state["timestamp"], state["target_timestamp"], run_id=state.get("run_id"))
     return {
         "triggered": result["triggered"], "alerts": result["alerts"],
         "alert_providers": result["providers"], "new_alert": result["new_alert"],
@@ -69,7 +75,7 @@ def _alert_node(state: AgentState) -> dict:
 
 
 def _drift_node(state: AgentState) -> dict:
-    result = drift.run(state["history"])
+    result = drift.run(state["history"], run_id=state.get("run_id"))
     return {
         "drift_triggered": result["triggered"], "drift_dispatched": result["dispatched"],
         "drift_results": result["results"], "drift_team_alert": result["team_alert"],
@@ -77,7 +83,7 @@ def _drift_node(state: AgentState) -> dict:
 
 
 def _weather_report_node(state: AgentState) -> dict:
-    result = weather_report.run(state["forecasts"], state["target_timestamp"], state.get("alerts"))
+    result = weather_report.run(state["forecasts"], state["target_timestamp"], state.get("alerts"), run_id=state.get("run_id"))
     return {
         "report": result["report"], "report_provider": result["provider"],
         "report_latency_ms": result["latency_ms"], "report_status": result["status"],
@@ -107,7 +113,7 @@ def build_graph():
 
 def run(force_report: bool = False) -> AgentState:
     app = build_graph()
-    return app.invoke({"force_report": force_report})
+    return app.invoke({"force_report": force_report, "run_id": str(uuid.uuid4())})
 
 
 if __name__ == "__main__":
@@ -120,7 +126,8 @@ if __name__ == "__main__":
 
     final_state = run(force_report=force_report)
     print("\n=== Run summary ===")
-    print(f"new_alert={final_state.get('new_alert')}  "
+    print(f"run_id={final_state.get('run_id')}  "
+          f"new_alert={final_state.get('new_alert')}  "
           f"drift_triggered={final_state.get('drift_triggered')}  "
           f"report_produced={'report' in final_state}")
 

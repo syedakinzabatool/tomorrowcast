@@ -93,3 +93,15 @@ MODEL_DRIFT_MIN_SAMPLES = 24  # don't judge drift off a handful of points
 # an extra training run) -- avoids re-triggering training every single
 # hour drift is detected while the underlying cause hasn't been fixed yet.
 DRIFT_RETRIGGER_COOLDOWN_HOURS = 24
+
+# --- Forecast Agent ---
+
+# How many hours old the latest `lahore_engineered_features` row can be
+# before a forecast run is flagged as stale. Hourly ingestion is the
+# target cadence, but GitHub's free-tier scheduled Actions are best-effort
+# (documented real gaps up to several hours even after the cron-offset
+# mitigation) -- 6h gives that slack room without masking a genuinely
+# broken ingestion pipeline (a forecast is 24h-ahead, so once staleness
+# approaches that horizon the prediction is effectively forecasting from
+# the past).
+STALENESS_WARNING_HOURS = 6

@@ -106,7 +106,7 @@ def test_aa007_all_safe_values_produce_no_alert(monkeypatch):
     assert result["triggered"] == []
     assert result["new_alert"] is False
     assert result["alerts"] == {}
-    assert logged == [{"agent": "alert", "status": "skipped"}]
+    assert logged == [{"agent": "alert", "status": "skipped", "run_id": None}]
 
 
 # --- AA-008 Multiple simultaneous hazards ---
@@ -275,13 +275,13 @@ def test_aa011_cleared_and_recurring_hazard_is_treated_as_new(monkeypatch):
 
 # --- AA-012 Alert audit record ---
 
-def test_aa012_audit_fields_present_but_audience_not_a_structured_column(monkeypatch):
+def test_aa012_audit_fields_now_structured_columns_not_just_free_text(monkeypatch):
     logged = []
     monkeypatch.setattr(alert, "generate", lambda prompt, system: ("the alert text", "groq"))
     monkeypatch.setattr(alert, "log_agent_call", lambda **kw: logged.append(kw))
 
     forecasts = {"aqi": {"value": 400}}
-    alert.run(forecasts, "ts", "tgt")
+    alert.run(forecasts, "ts", "tgt", run_id="run-jkl")
 
     assert len(logged) >= 1
     call = logged[0]
@@ -289,10 +289,11 @@ def test_aa012_audit_fields_present_but_audience_not_a_structured_column(monkeyp
     assert call["provider_used"] == "groq"
     assert "aqi" in call["prompt"] and "hazardous" in call["prompt"]
     assert call["response"] == "the alert text"
-    # Rule/metric/value/threshold ARE traceable, but only embedded as free
-    # text inside `prompt` -- agents/logs.py's log_agent_call schema has no
-    # dedicated metric/threshold/audience columns, and "audience" isn't
-    # passed to log_agent_call at all (it only lives in the in-memory
-    # `calls` list consumed by the dashboard export, not in the persisted
-    # Hopsworks audit table). Confirmed gap.
-    assert "audience" not in call
+    # Fixed (was AA-012's confirmed gap): rule/metric/value/threshold were
+    # previously only traceable as free text embedded inside `prompt`, and
+    # `audience` wasn't passed to log_agent_call at all. Now all three are
+    # real, dedicated agent_call_log v3 columns.
+    assert call["audience"] in ("general_public", "sensitive_groups", "outdoor_workers")
+    assert call["metric"] == "aqi"
+    assert call["threshold"] == "hazardous"
+    assert call["run_id"] == "run-jkl"

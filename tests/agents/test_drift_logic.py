@@ -199,14 +199,15 @@ def test_da009_log_drift_row_has_required_fields(monkeypatch):
             captured["row"] = df.iloc[0].to_dict()
 
     monkeypatch.setattr(logs, "get_or_create_feature_group", lambda **kw: _FakeFG())
-    drift.log_drift(metric="aqi", drift_type="data", statistic=0.001, threshold=0.05, triggered=True, action="triggered_training")
+    drift.log_drift(metric="aqi", drift_type="data", statistic=0.001, threshold=0.05, triggered=True, action="triggered_training", run_id="run-def")
 
     row = captured["row"]
-    for field in ("drift_id", "timestamp", "metric", "drift_type", "statistic", "threshold", "triggered", "action"):
+    for field in ("drift_id", "timestamp", "metric", "drift_type", "statistic", "threshold", "triggered", "action", "run_id"):
         assert field in row
     assert row["metric"] == "aqi" and row["action"] == "triggered_training"
-    # Gap consistent with the rest of this suite: no run-id field here either.
-    assert "run_id" not in row
+    # Fixed, consistent with the rest of this suite: drift_log now carries
+    # the shared run_id too.
+    assert row["run_id"] == "run-def"
 
 
 # --- Cooldown helper (_recently_triggered), underpins DA-010/DA-011 ---

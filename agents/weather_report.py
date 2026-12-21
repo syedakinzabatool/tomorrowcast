@@ -73,7 +73,7 @@ def _build_prompt(forecasts: dict, target_timestamp, alert_texts: list[str]) -> 
     return "\n".join(lines)
 
 
-def run(forecasts: dict, target_timestamp, alerts: dict[str, str] | None = None) -> dict:
+def run(forecasts: dict, target_timestamp, alerts: dict[str, str] | None = None, run_id: str | None = None) -> dict:
     alert_texts = list((alerts or {}).values())
     prompt = _build_prompt(forecasts, target_timestamp, alert_texts)
 
@@ -84,7 +84,7 @@ def run(forecasts: dict, target_timestamp, alerts: dict[str, str] | None = None)
         status = "success"
         log_agent_call(
             agent="weather_report", status="success", provider_used=provider,
-            latency_ms=latency_ms, prompt=prompt, response=text,
+            latency_ms=latency_ms, prompt=prompt, response=text, run_id=run_id,
         )
     except LLMUnavailable as exc:
         latency_ms = (time.time() - t0) * 1000
@@ -93,7 +93,7 @@ def run(forecasts: dict, target_timestamp, alerts: dict[str, str] | None = None)
         status = "template"
         log_agent_call(
             agent="weather_report", status="template", latency_ms=latency_ms,
-            prompt=prompt, response=text, error=str(exc),
+            prompt=prompt, response=text, error=str(exc), run_id=run_id,
         )
 
     print(text)
