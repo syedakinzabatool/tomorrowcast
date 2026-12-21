@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-21T02:20:00.166967",
-  "target_timestamp": "2026-12-22T02:20:00.166967",
+  "generated_at": "2026-12-21T09:15:17.887397",
+  "target_timestamp": "2026-12-22T09:15:17.887397",
   "metrics": {
     "aqi": {
-      "value": 128.56102807626323,
+      "value": 128.56102493648552,
       "family": "deep",
       "model_version": 1,
       "recent": [
@@ -105,7 +105,7 @@
       ]
     },
     "precipitation": {
-      "value": 0.0329729921101358,
+      "value": 0.03297298217774735,
       "family": "deep",
       "model_version": 1,
       "recent": [
@@ -259,7 +259,7 @@
       ]
     },
     "wind": {
-      "value": 5.839636768700821,
+      "value": 5.839636820703082,
       "family": "deep",
       "model_version": 1,
       "recent": [
