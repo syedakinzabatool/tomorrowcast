@@ -7,11 +7,24 @@ call) to cover audience phrasing, dedup, and audit-trail behavior.
 """
 from __future__ import annotations
 
+import pandas as pd
 import pytest
 
 from agents import alert
 from agents.config import ALERT_THRESHOLDS, AUDIENCE_RELEVANCE, AUDIENCES, classify_metric
 from common.llm import LLMUnavailable
+
+
+@pytest.fixture(autouse=True)
+def _no_alert_history(monkeypatch):
+    """Every test in this file exercises classify_metric/audience routing,
+    not the AA-011 dedup/cooldown logic (see the AA-011 tests below) --
+    default both history reads to empty so alert.run() never attempts a
+    live Hopsworks connection and never suppresses by default. The AA-011
+    tests override these within their own test body, after this fixture
+    has already applied the default."""
+    monkeypatch.setattr(alert, "_recent_alert_history", lambda: pd.DataFrame())
+    monkeypatch.setattr(alert, "_recent_ledger_history", lambda: pd.DataFrame())
 
 
 # --- AA-001 AQI hazard boundary ---
@@ -156,30 +169,108 @@ def test_aa010_missing_metric_is_silently_skipped_not_flagged_unavailable(monkey
     assert not any("uv_index" in str(c) for c in logged)
 
 
-# --- AA-011 Alert deduplication ---
-# Confirmed via code reading: agents/alert.py has no equivalent of
-# agents/drift.py's `_recently_triggered` cooldown. Every run that crosses
-# a threshold re-generates and re-logs a full alert, even if the identical
-# hazard was already alerted on the previous run. NOT IMPLEMENTED.
+# --- AA-011 Alert deduplication (fixed) ---
+# agents/alert.py now mirrors agents/drift.py's cooldown concept: a metric
+# whose hazard is still the same ongoing, already-alerted episode is held
+# back from a fresh LLM call/log for ALERT_RETRIGGER_COOLDOWN_HOURS, unless
+# it's genuinely cleared and re-crossed in between (checked against
+# forecast_ledger's own forecast history), or that cooldown ceiling has
+# passed (periodic reminder allowed even for a still-ongoing hazard).
 
-def test_aa011_identical_alert_is_not_deduplicated_across_runs(monkeypatch):
-    call_count = {"n": 0}
-
+def _fake_generate_counting(call_count):
     def fake_generate(prompt, system):
         call_count["n"] += 1
         return "alert text", "groq"
-    monkeypatch.setattr(alert, "generate", fake_generate)
+    return fake_generate
+
+
+def test_aa011_identical_ongoing_alert_is_suppressed_within_cooldown(monkeypatch):
+    call_count = {"n": 0}
+    monkeypatch.setattr(alert, "generate", _fake_generate_counting(call_count))
     monkeypatch.setattr(alert, "log_agent_call", lambda **kw: None)
 
     forecasts = {"aqi": {"value": 400}}  # "hazardous" -> relevant to all 3 audiences
-    alert.run(forecasts, "ts", "tgt")
-    after_first = call_count["n"]
-    alert.run(forecasts, "ts", "tgt")  # identical condition, second "run"
 
-    # No cooldown/suppression anywhere in alert.py: the second run repeats
-    # the exact same number of LLM calls as the first, instead of being
-    # reduced/skipped as a dedup policy would require.
-    assert call_count["n"] == after_first * 2
+    first = alert.run(forecasts, "ts", "tgt")
+    assert first["new_alert"] is True
+    calls_after_first = call_count["n"]
+    assert calls_after_first == len(AUDIENCES)
+    assert first["suppressed"] == {}
+
+    # Second run, same ongoing episode: the first run's alert is now in the
+    # log, and the hazard has stayed "hazardous" the whole time in between
+    # (forecast_ledger never shows a safe reading) -- a continuation, not a
+    # new episode.
+    alert_log = pd.DataFrame([{
+        "agent": "alert", "status": "success",
+        "timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=1),
+        "metric": "aqi",
+    }])
+    ledger = pd.DataFrame([{
+        "timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30),
+        "aqi_forecast": 410.0,  # still hazardous -> never cleared
+    }])
+    monkeypatch.setattr(alert, "_recent_alert_history", lambda: alert_log)
+    monkeypatch.setattr(alert, "_recent_ledger_history", lambda: ledger)
+
+    second = alert.run(forecasts, "ts", "tgt")
+    assert call_count["n"] == calls_after_first  # no new LLM calls at all
+    assert second["alerts"] == {}
+    assert second["new_alert"] is False
+    assert "aqi" in second["suppressed"]
+    # Still reported as an active hazard, just not re-alerted.
+    assert "aqi" in [m for m, _ in second["triggered"]]
+
+
+def test_aa011_alert_resumes_once_cooldown_ceiling_passes(monkeypatch):
+    call_count = {"n": 0}
+    monkeypatch.setattr(alert, "generate", _fake_generate_counting(call_count))
+    monkeypatch.setattr(alert, "log_agent_call", lambda **kw: None)
+
+    forecasts = {"aqi": {"value": 400}}
+    alert_log = pd.DataFrame([{
+        "agent": "alert", "status": "success",
+        "timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=30),  # past the 24h ceiling
+        "metric": "aqi",
+    }])
+    ledger = pd.DataFrame([{
+        "timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=1),
+        "aqi_forecast": 410.0,  # continuously active the whole time regardless
+    }])
+    monkeypatch.setattr(alert, "_recent_alert_history", lambda: alert_log)
+    monkeypatch.setattr(alert, "_recent_ledger_history", lambda: ledger)
+
+    result = alert.run(forecasts, "ts", "tgt")
+    assert call_count["n"] == len(AUDIENCES)  # re-alerted, not suppressed
+    assert result["suppressed"] == {}
+    assert result["new_alert"] is True
+
+
+def test_aa011_cleared_and_recurring_hazard_is_treated_as_new(monkeypatch):
+    call_count = {"n": 0}
+    monkeypatch.setattr(alert, "generate", _fake_generate_counting(call_count))
+    monkeypatch.setattr(alert, "log_agent_call", lambda **kw: None)
+
+    forecasts = {"aqi": {"value": 400}}
+    alert_log = pd.DataFrame([{
+        "agent": "alert", "status": "success",
+        "timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=5),
+        "metric": "aqi",
+    }])
+    # AQI dropped to a safe level 2 hours ago (classify_metric("aqi", 50) is
+    # None), then crossed again just now -- a genuinely new episode, even
+    # though it's well within the 24h cooldown window.
+    ledger = pd.DataFrame([
+        {"timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=2), "aqi_forecast": 50.0},
+        {"timestamp": pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=10), "aqi_forecast": 400.0},
+    ])
+    monkeypatch.setattr(alert, "_recent_alert_history", lambda: alert_log)
+    monkeypatch.setattr(alert, "_recent_ledger_history", lambda: ledger)
+
+    result = alert.run(forecasts, "ts", "tgt")
+    assert call_count["n"] == len(AUDIENCES)
+    assert result["suppressed"] == {}
+    assert result["new_alert"] is True
 
 
 # --- AA-012 Alert audit record ---
