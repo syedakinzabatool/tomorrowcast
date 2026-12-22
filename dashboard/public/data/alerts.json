@@ -1,5 +1,27 @@
 [
   {
+    "generated_at": "2026-12-22T01:35:36.416063",
+    "target_timestamp": "2026-12-23T01:35:36.416063",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ],
+      [
+        "humidity",
+        "high"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of\u202f118 (unhealthy for sensitive groups) with humidity above\u202f85\u202f%. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or purifiers on a clean\u2011filter setting; avoid outdoor exercise and limit travel during peak pollution hours. Keep rescue inhalers or prescribed medication handy, stay well\u2011hydrated, and monitor symptoms closely, seeking medical help if breathing becomes difficult.",
+      "outdoor_workers": "Alert: Today\u2019s air quality is expected to reach an AQI of about 118, which is unhealthy for sensitive groups, and humidity will be high at 85\u202f%. All outdoor workers should wear N\u201195 or equivalent masks, limit continuous exposure by taking frequent shaded breaks, and stay well\u2011hydrated with water or electrolyte drinks. Keep a watch for any breathing discomfort, and if symptoms appear, move to a well\u2011ventilated indoor area immediately."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-21T19:12:49.675497",
     "target_timestamp": "2026-12-22T19:12:49.675497",
     "triggered": [
@@ -343,24 +365,6 @@
     "alerts": {
       "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 121, which is \u201cunhealthy for sensitive groups.\u201d Stay indoors, keep windows and doors shut, and use air\u2011conditioners or air\u2011purifiers on clean\u2011air settings; avoid outdoor exercise, especially for children, pregnant people, the elderly, and anyone with asthma, heart or respiratory conditions. Keep rescue inhalers or prescribed medication handy, wear a N95 mask if you must go outside, and seek medical attention promptly if you experience worsening symptoms.",
       "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 121, which is unhealthy for people with respiratory sensitivities. All outdoor workers should wear properly fitted N\u201195 or equivalent masks, limit heavy\u2011breathing tasks during the peak pollution hours (10\u202fam\u20112\u202fpm), and take frequent short breaks in well\u2011ventilated indoor or shaded areas while staying well\u2011hydrated. Keep an eye on real\u2011time AQI updates and seek medical attention if you develop coughing, shortness of breath, or chest tightness."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-18T02:30:45.777502",
-    "target_timestamp": "2026-12-19T02:30:45.777502",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "The forecast AQI of 129 for Lahore is \u201cUnhealthy for Sensitive Groups,\u201d so people with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible and keep windows and doors shut. If you must go outside, wear a properly fitted N95 or equivalent mask, avoid strenuous activity, and keep rescue inhalers or heart medication within easy reach. Use air\u2011conditioners or air purifiers with clean filters, stay hydrated, and monitor symptoms closely, seeking medical help if they worsen.",
-      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of 129, which is unhealthy for sensitive groups. All outdoor workers should wear properly fitted N95 (or higher) masks, limit continuous exposure by taking frequent breaks in shaded or indoor areas, and stay well\u2011hydrated. If you have asthma, respiratory or heart conditions, consider postponing non\u2011essential tasks and keep inhalers or medication handy. Monitor any breathing discomfort and seek medical help if symptoms worsen."
     },
     "providers": {
       "sensitive_groups": "groq",
