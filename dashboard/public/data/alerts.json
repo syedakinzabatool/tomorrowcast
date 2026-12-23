@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-23T10:04:23.687070",
+    "target_timestamp": "2026-12-24T10:04:23.687070",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "The forecasted AQI for tomorrow in Lahore is expected to reach 104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans with clean filters; if you must go outside, wear a properly fitted N95 mask. Keep rescue inhalers and any prescribed heart\u2011or\u2011lung medication handy, stay well\u2011hydrated, and seek medical attention promptly if you experience worsening symptoms.",
+      "outdoor_workers": "Alert: The air quality index is expected to reach 104 tomorrow, entering the \u201cunhealthy for sensitive groups\u201d range. All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas. Keep hydrated, monitor for coughing or breathing difficulty, and seek medical attention if symptoms worsen."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-23T02:34:22.136839",
     "target_timestamp": "2026-12-24T02:34:22.136839",
     "triggered": [
@@ -351,24 +369,6 @@
     "alerts": {
       "sensitive_groups": "Air quality in Lahore is forecast to reach an AQI of 128, which is unhealthy for sensitive groups. Stay indoors as much as possible, keep windows and doors closed, and use air\u2011conditioners or air purifiers on clean\u2011air settings; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any pregnancy\u2011related health supplies handy, and monitor symptoms closely\u2014seek medical attention promptly if breathing becomes difficult or chest pain occurs.",
       "outdoor_workers": "Air quality today is expected to reach an AQI of 128, which is unhealthy for people with respiratory sensitivities. All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak traffic hours, and take frequent breaks in shaded or indoor areas to reduce inhalation of pollutants. Keep hydrated, monitor any breathing discomfort, and if symptoms appear, seek medical attention promptly."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-19T06:27:28.992303",
-    "target_timestamp": "2026-12-20T06:27:28.992303",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of\u202f\u2248\u202f122 tomorrow, which is \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or air\u2011purifiers on a clean\u2011filter setting. If you must go outside, wear a properly fitted N95 mask, avoid strenuous activity, and keep rescue inhalers or prescribed heart medication handy.",
-      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 122 today, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent particulate\u2011filter masks, limit strenuous activity during peak traffic hours, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
     },
     "providers": {
       "sensitive_groups": "groq",
