@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-24T03:27:27.450848",
+    "target_timestamp": "2026-12-25T03:27:27.450848",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Alert: The forecasted AQI for Lahore will reach 104, entering the \u201cunhealthy for sensitive groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode. Keep rescue inhalers or prescribed medication handy, avoid outdoor exertion, and wear a N95 mask if you must go outside. Monitor symptoms closely and seek medical help if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The forecast AQI for today is 104, reaching the \u201cunhealthy for sensitive groups\u201d level. Workers should wear N95 or equivalent respirators, limit strenuous outdoor tasks during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas with clean air. Stay well\u2011hydrated, monitor for coughing, throat irritation or breathing difficulty, and seek medical help if symptoms worsen."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-23T23:11:07.754625",
     "target_timestamp": "2026-12-24T23:11:07.754625",
     "triggered": [
@@ -351,24 +369,6 @@
     "alerts": {
       "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of\u202f137 (unhealthy for sensitive groups) tomorrow. People with asthma, heart or respiratory conditions, children, pregnant women, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans on recirculation with clean filters; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart\u2011medication nearby, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
       "outdoor_workers": "Alert: The air quality today is expected to reach an AQI of 137, which is unhealthy for sensitive groups such as those with asthma, allergies, or heart conditions. All outdoor workers should wear a properly fitted N95 or equivalent respirator, limit continuous exposure by taking frequent indoor breaks in shaded, well\u2011ventilated areas, and stay well\u2011hydrated. If you experience coughing, shortness of breath, or chest discomfort, seek shelter immediately and consult a medical professional."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-20T01:12:29.686254",
-    "target_timestamp": "2026-12-21T01:12:29.686254",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 142\u202f(\u201cUnhealthy for Sensitive Groups\u201d) tomorrow. Stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans on recirculate mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart\u2011medication, and any pregnancy\u2011related health supplies handy, and monitor symptoms closely; seek medical help promptly if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of 142, which is unhealthy for sensitive groups. All outdoor workers should wear N95 or equivalent respirators, limit strenuous activity during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas. Keep hydrated, monitor any breathing discomfort, and if symptoms appear, seek medical attention promptly."
     },
     "providers": {
       "sensitive_groups": "groq",
