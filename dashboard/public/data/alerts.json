@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-24T10:24:18.312835",
+    "target_timestamp": "2026-12-25T10:24:18.312835",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Alert: The forecasted air\u2011quality index for Lahore will reach 104 tomorrow, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air\u2011purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart\u2011medication handy, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The forecasted AQI for today is 104, reaching \u201cunhealthy for sensitive groups.\u201d All outdoor workers should wear a certified N95 or equivalent respirator, limit strenuous activity during the peak pollution window (10\u202fam\u20132\u202fpm), and take frequent short breaks in shaded, well\u2011ventilated areas. Keep hydrated, monitor for coughing or breathing difficulty, and if symptoms appear, seek medical attention promptly."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-24T03:27:27.450848",
     "target_timestamp": "2026-12-25T03:27:27.450848",
     "triggered": [
@@ -351,24 +369,6 @@
     "alerts": {
       "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 131 tomorrow, which is \u201cunhealthy for sensitive groups.\u201d Stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart\u2011medication, and any pregnancy\u2011related health supplies handy, and seek medical attention promptly if you experience worsening breathing, chest pain, or other symptoms.",
       "outdoor_workers": "Alert: The forecasted AQI of 131 for today is in the \u201cUnhealthy for Sensitive Groups\u201d range. All outdoor workers should wear N\u201195 (or higher) masks, limit strenuous activity, and take frequent breaks in well\u2011ventilated indoor areas while staying well\u2011hydrated; those with asthma, heart disease, or other respiratory conditions should avoid outdoor work if possible. Keep an eye on any breathing discomfort, eye irritation, or fatigue and seek medical help promptly if symptoms worsen."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-20T06:34:13.262584",
-    "target_timestamp": "2026-12-21T06:34:13.262584",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of\u202f137 (unhealthy for sensitive groups) tomorrow. People with asthma, heart or respiratory conditions, children, pregnant women, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans on recirculation with clean filters; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart\u2011medication nearby, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The air quality today is expected to reach an AQI of 137, which is unhealthy for sensitive groups such as those with asthma, allergies, or heart conditions. All outdoor workers should wear a properly fitted N95 or equivalent respirator, limit continuous exposure by taking frequent indoor breaks in shaded, well\u2011ventilated areas, and stay well\u2011hydrated. If you experience coughing, shortness of breath, or chest discomfort, seek shelter immediately and consult a medical professional."
     },
     "providers": {
       "sensitive_groups": "groq",
