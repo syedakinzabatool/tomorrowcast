@@ -1,5 +1,38 @@
 [
   {
+    "generated_at": "2026-12-25T14:09:23.747708",
+    "agent": "weather_report",
+    "audience": null,
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 739.5792007446289,
+    "metric": null,
+    "threshold": null,
+    "run_id": "6f643e1e-f03e-4d43-a799-77251311dc72"
+  },
+  {
+    "generated_at": "2026-12-25T14:09:23.747708",
+    "agent": "alert",
+    "audience": "outdoor_workers",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 498.7330436706543,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "6f643e1e-f03e-4d43-a799-77251311dc72"
+  },
+  {
+    "generated_at": "2026-12-25T14:09:23.747708",
+    "agent": "alert",
+    "audience": "sensitive_groups",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 583.1820964813232,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "6f643e1e-f03e-4d43-a799-77251311dc72"
+  },
+  {
     "generated_at": "2026-12-25T10:32:36.324791",
     "agent": "weather_report",
     "audience": null,
@@ -515,38 +548,5 @@
     "metric": "aqi,humidity",
     "threshold": "unhealthy_sensitive,high",
     "run_id": "a906a917-ecd5-4d46-b54e-37ac45af28bc"
-  },
-  {
-    "generated_at": "2026-12-22T09:07:24.754524",
-    "agent": "alert",
-    "audience": "sensitive_groups",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 660.0368022918701,
-    "metric": "aqi,humidity",
-    "threshold": "unhealthy_sensitive,high",
-    "run_id": "a906a917-ecd5-4d46-b54e-37ac45af28bc"
-  },
-  {
-    "generated_at": "2026-12-22T01:35:36.416063",
-    "agent": "weather_report",
-    "audience": null,
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 975.881814956665,
-    "metric": null,
-    "threshold": null,
-    "run_id": "af8cda36-f959-41b8-903b-4627a30a573b"
-  },
-  {
-    "generated_at": "2026-12-22T01:35:36.416063",
-    "agent": "alert",
-    "audience": "outdoor_workers",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 628.8735866546631,
-    "metric": "aqi,humidity",
-    "threshold": "unhealthy_sensitive,high",
-    "run_id": "af8cda36-f959-41b8-903b-4627a30a573b"
   }
 ]
