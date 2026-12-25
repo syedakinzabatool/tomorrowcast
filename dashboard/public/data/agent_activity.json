@@ -1,5 +1,38 @@
 [
   {
+    "generated_at": "2026-12-25T06:21:21.068488",
+    "agent": "weather_report",
+    "audience": null,
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 827.0292282104492,
+    "metric": null,
+    "threshold": null,
+    "run_id": "08f15cfa-a791-439a-85fb-246e90fd76a9"
+  },
+  {
+    "generated_at": "2026-12-25T06:21:21.068488",
+    "agent": "alert",
+    "audience": "outdoor_workers",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 463.17100524902344,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "08f15cfa-a791-439a-85fb-246e90fd76a9"
+  },
+  {
+    "generated_at": "2026-12-25T06:21:21.068488",
+    "agent": "alert",
+    "audience": "sensitive_groups",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 547.3988056182861,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "08f15cfa-a791-439a-85fb-246e90fd76a9"
+  },
+  {
     "generated_at": "2026-12-24T23:35:49.168723",
     "agent": "weather_report",
     "audience": null,
@@ -509,29 +542,5 @@
     "provider": "groq",
     "status": "success",
     "latency_ms": 653.7275314331055
-  },
-  {
-    "generated_at": "2026-12-21T19:12:49.675497",
-    "agent": "alert",
-    "audience": "sensitive_groups",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 704.808235168457
-  },
-  {
-    "generated_at": "2026-12-21T10:42:42.077337",
-    "agent": "weather_report",
-    "audience": null,
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 1156.7862033843994
-  },
-  {
-    "generated_at": "2026-12-21T10:42:42.077337",
-    "agent": "alert",
-    "audience": "outdoor_workers",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 436.15269660949707
   }
 ]
