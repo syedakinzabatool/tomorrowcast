@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-25T10:32:36.324791",
+    "target_timestamp": "2026-12-26T10:32:36.324791",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 103.8 tomorrow, which is \u201cunhealthy for sensitive groups.\u201d Stay indoors as much as possible, keep windows and doors closed, and run an air purifier or fan on a low\u2011speed setting; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any pregnancy\u2011related health supplies nearby, and monitor symptoms closely\u2014seek medical attention promptly if breathing becomes difficult, chest pain worsens, or you notice any sudden change in health.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104, which is unhealthy for sensitive groups. All outdoor workers should wear properly fitted N95 or equivalent respirators, limit strenuous activity during peak pollution hours (mid\u2011morning to late afternoon), and take frequent breaks in well\u2011ventilated or shaded shelters while staying well\u2011hydrated. If you experience coughing, wheezing, or shortness of breath, seek indoor refuge immediately and consult a medical professional."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-25T06:21:21.068488",
     "target_timestamp": "2026-12-26T06:21:21.068488",
     "triggered": [
@@ -347,28 +365,6 @@
     "alerts": {
       "sensitive_groups": "The forecast shows an AQI of 128 (unhealthy for sensitive groups) and humidity above 90\u202f%, which can worsen asthma, heart and respiratory conditions, especially in children, pregnant people and the elderly. Stay indoors with windows and doors closed, use air\u2011conditioners or air\u2011purifiers on clean\u2011air mode, and avoid any outdoor exertion until levels improve. Keep rescue inhalers and prescribed medications handy, stay well\u2011hydrated, and seek medical attention promptly if you experience worsening symptoms.",
       "outdoor_workers": "Alert: Today\u2019s air quality is forecast at AQI\u202f128 (unhealthy for sensitive groups) and humidity will be very high at 90\u202f%. Wear N\u201195 or equivalent masks, limit heavy exertion, and take frequent shaded breaks with plenty of water and electrolytes. Keep a watch for any breathing discomfort or heat\u2011related symptoms and seek indoor shelter if they appear."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-21T02:20:00.166967",
-    "target_timestamp": "2026-12-22T02:20:00.166967",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ],
-      [
-        "humidity",
-        "high"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "The forecast shows an AQI of 128 (unhealthy for sensitive groups) and humidity above 90\u202f%, which can aggravate asthma, heart and lung conditions, as well as affect children, pregnant people and the elderly. Stay indoors with windows and doors closed, run an air purifier or place a damp cloth over vents, and avoid any outdoor exercise or travel unless absolutely necessary; if you must go out, wear a properly fitted N95 mask. Keep rescue inhalers and prescribed medications within easy reach, stay well\u2011hydrated, and monitor symptoms closely\u2014seek medical attention promptly if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The air quality will be unhealthy for sensitive groups (AQI\u202f\u2248\u202f129) and humidity will be very high (\u2248\u202f90%). Wear N\u201195 or equivalent masks, limit heavy exertion, and take frequent shaded breaks with plenty of water and electrolytes. Use lightweight, breathable clothing, apply sunscreen, and monitor for any breathing discomfort or heat\u2011related symptoms. If you feel unwell, seek indoor shelter immediately."
     },
     "providers": {
       "sensitive_groups": "groq",
