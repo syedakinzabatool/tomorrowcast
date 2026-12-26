@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-26T06:09:23.881881",
+    "target_timestamp": "2026-12-27T06:09:23.881881",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is forecast to reach an AQI of\u202f\u2248\u202f104, classified as \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans on recirculation with clean filters; if you must go outside, wear a properly fitted N95 mask and limit exertion. Keep rescue inhalers and any prescribed heart\u2011medication handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104 today, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak pollution hours (mid\u2011morning to late afternoon), and take frequent breaks in shaded or indoor areas with cleaner air. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-26T00:13:07.301601",
     "target_timestamp": "2026-12-27T00:13:07.301601",
     "triggered": [
@@ -339,28 +357,6 @@
     "alerts": {
       "sensitive_groups": "The forecast shows an AQI of 113 (unhealthy for sensitive groups) and humidity above 90\u202f%, which can aggravate asthma, heart and respiratory conditions, especially in children, pregnant people and the elderly. Stay indoors with windows and doors closed, run air\u2011conditioners or fans on a low\u2011humidity setting, and use an air purifier or a damp\u2011cloth mask if you must go outside; keep rescue inhalers and any prescribed heart\u2011medication handy. Drink plenty of water, avoid strenuous outdoor activity, and monitor symptoms closely, seeking medical help if breathing becomes difficult.",
       "outdoor_workers": "Air quality today is expected to reach an AQI of 113, which is unhealthy for sensitive groups, and humidity will be very high at around 90\u202f%. Workers with asthma, heart conditions, or other respiratory sensitivities should wear N\u201195 or equivalent masks, limit strenuous activity, and take frequent breaks in shaded or indoor areas with good ventilation. All outdoor crews should stay well\u2011hydrated, wear lightweight breathable clothing, use sun\u2011shades or hats, and monitor for signs of heat\u2011related illness, especially during the hottest part of the day."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-22T01:35:36.416063",
-    "target_timestamp": "2026-12-23T01:35:36.416063",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ],
-      [
-        "humidity",
-        "high"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of\u202f118 (unhealthy for sensitive groups) with humidity above\u202f85\u202f%. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or purifiers on a clean\u2011filter setting; avoid outdoor exercise and limit travel during peak pollution hours. Keep rescue inhalers or prescribed medication handy, stay well\u2011hydrated, and monitor symptoms closely, seeking medical help if breathing becomes difficult.",
-      "outdoor_workers": "Alert: Today\u2019s air quality is expected to reach an AQI of about 118, which is unhealthy for sensitive groups, and humidity will be high at 85\u202f%. All outdoor workers should wear N\u201195 or equivalent masks, limit continuous exposure by taking frequent shaded breaks, and stay well\u2011hydrated with water or electrolyte drinks. Keep a watch for any breathing discomfort, and if symptoms appear, move to a well\u2011ventilated indoor area immediately."
     },
     "providers": {
       "sensitive_groups": "groq",
