@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-28T02:57:12.072447",
+    "target_timestamp": "2026-12-29T02:57:12.072447",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "The forecast AQI for Lahore is expected to reach 104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers or prescribed medications handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of about 104 tomorrow, entering the \u201cunhealthy for sensitive groups\u201d range. Workers with asthma, respiratory conditions, the elderly, or pregnant women should wear N\u201195 or equivalent masks, limit strenuous outdoor tasks during peak pollution hours (mid\u2011day to early afternoon), and take frequent breaks in shaded or indoor areas. All personnel should stay well\u2011hydrated, keep a bottle of water handy, and watch for symptoms such as coughing, throat irritation, or shortness of breath; seek medical help if these appear."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-27T22:28:33.969677",
     "target_timestamp": "2026-12-28T22:28:33.969677",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: The forecasted AQI for Lahore will reach 104, entering the \u201cunhealthy for sensitive groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode. Keep rescue inhalers or prescribed medication handy, avoid outdoor exertion, and wear a N95 mask if you must go outside. Monitor symptoms closely and seek medical help if breathing becomes difficult.",
       "outdoor_workers": "Alert: The forecast AQI for today is 104, reaching the \u201cunhealthy for sensitive groups\u201d level. Workers should wear N95 or equivalent respirators, limit strenuous outdoor tasks during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas with clean air. Stay well\u2011hydrated, monitor for coughing, throat irritation or breathing difficulty, and seek medical help if symptoms worsen."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-23T23:11:07.754625",
-    "target_timestamp": "2026-12-24T23:11:07.754625",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: The forecasted air\u2011quality index for Lahore will reach 104, entering the \u201cunhealthy for sensitive groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant women, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011air mode. If you must go outside, limit activity, wear a properly fitted N95 mask, and carry rescue inhalers or prescribed medication with you. Monitor local health advisories and seek medical help if symptoms worsen.",
-      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104 today, entering the \u201cUnhealthy for Sensitive Groups\u201d range. All outdoor workers should wear N\u201195 or equivalent respirators, take frequent breaks in shaded or indoor areas, and stay well\u2011hydrated; those with asthma, heart disease, or other respiratory conditions should limit exposure as much as possible. Keep a portable air\u2011quality monitor or phone app handy to watch for sudden spikes, and report any breathing difficulties to a supervisor immediately."
     },
     "providers": {
       "sensitive_groups": "groq",
