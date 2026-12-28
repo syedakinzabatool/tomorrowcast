@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-28T11:30:21.771146",
+    "target_timestamp": "2026-12-29T11:30:21.771146",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104 tomorrow, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers and any prescribed heart\u2011medication handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The air quality today is expected to reach an AQI of about 104, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent particulate\u2011filter masks, limit strenuous activity during peak dust periods, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-28T02:57:12.072447",
     "target_timestamp": "2026-12-29T02:57:12.072447",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: The forecasted air\u2011quality index for Lahore will reach 104 tomorrow, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air\u2011purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart\u2011medication handy, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
       "outdoor_workers": "Alert: The forecasted AQI for today is 104, reaching \u201cunhealthy for sensitive groups.\u201d All outdoor workers should wear a certified N95 or equivalent respirator, limit strenuous activity during the peak pollution window (10\u202fam\u20132\u202fpm), and take frequent short breaks in shaded, well\u2011ventilated areas. Keep hydrated, monitor for coughing or breathing difficulty, and if symptoms appear, seek medical attention promptly."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-24T03:27:27.450848",
-    "target_timestamp": "2026-12-25T03:27:27.450848",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: The forecasted AQI for Lahore will reach 104, entering the \u201cunhealthy for sensitive groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode. Keep rescue inhalers or prescribed medication handy, avoid outdoor exertion, and wear a N95 mask if you must go outside. Monitor symptoms closely and seek medical help if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The forecast AQI for today is 104, reaching the \u201cunhealthy for sensitive groups\u201d level. Workers should wear N95 or equivalent respirators, limit strenuous outdoor tasks during peak pollution hours (10\u202fam\u20132\u202fpm), and take frequent breaks in shaded or indoor areas with clean air. Stay well\u2011hydrated, monitor for coughing, throat irritation or breathing difficulty, and seek medical help if symptoms worsen."
     },
     "providers": {
       "sensitive_groups": "groq",
