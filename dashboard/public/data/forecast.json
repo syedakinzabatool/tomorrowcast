@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T11:01:29.973257",
-  "target_timestamp": "2026-12-30T11:01:29.973257",
+  "generated_at": "2026-12-29T13:41:51.702872",
+  "target_timestamp": "2026-12-30T13:41:51.702872",
   "stale": true,
-  "staleness_hours": 170.01552490555557,
-  "run_id": "60667f8b-cb82-47e4-a108-baf47dcae816",
+  "staleness_hours": 172.68841107027777,
+  "run_id": "5f582aa2-3787-4b2c-9c0e-261de4f4d288",
   "metrics": {
     "aqi": {
       "value": 103.78716145768621,
@@ -242,7 +242,7 @@
       ]
     },
     "wind": {
-      "value": 5.306915699597183,
+      "value": 5.306915803601704,
       "family": "deep",
       "model_version": 1,
       "recent": [
