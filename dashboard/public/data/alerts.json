@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-30T23:45:18.782579",
+    "target_timestamp": "2026-12-31T23:45:18.782579",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104 tonight, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011cleaners or fans with filters if available. If you must go outside, wear a properly fitted N95 mask, limit exertion, and keep rescue inhalers or prescribed medications handy. Monitor symptoms closely and seek medical attention promptly if breathing becomes difficult.",
+      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104 today, entering the \u201cunhealthy for sensitive groups\u201d range. Workers with respiratory conditions, the elderly, pregnant women and children should limit outdoor time and wear N\u201195 or equivalent masks if they must be outside. Keep work breaks frequent, stay well\u2011hydrated, and try to schedule heavy\u2011exertion tasks for early morning when pollutant levels are lower. If possible, provide shaded rest areas and monitor any symptoms such as coughing or shortness of breath."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-30T17:46:33.723113",
     "target_timestamp": "2026-12-31T17:46:33.723113",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of 104, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011cleaners or fans with filters on low speed. Keep rescue inhalers and any prescribed heart\u2011medication handy, avoid outdoor exercise, and monitor symptoms closely; seek medical help if breathing becomes difficult.",
       "outdoor_workers": "Alert: The air quality today is expected to reach an AQI of about 104, which is unhealthy for sensitive groups. Workers should wear N95 or equivalent respirators, limit strenuous outdoor tasks, and take frequent breaks in shaded or indoor areas with clean air. Stay well\u2011hydrated, keep an eye on any breathing discomfort, and if possible, postpone non\u2011essential outdoor work until the air improves."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-26T10:03:47.538667",
-    "target_timestamp": "2026-12-27T10:03:47.538667",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104 tomorrow, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011air settings; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any prescribed treatments handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The air quality today is forecast at AQI\u202f\u2248\u202f104, reaching the \u201cunhealthy for sensitive groups\u201d level. All outdoor workers should wear properly fitted N95 (or higher) masks, limit continuous exposure by taking 10\u2011minute breaks every hour in a well\u2011ventilated indoor or shaded area, and stay well\u2011hydrated. If you have asthma, COPD, or other breathing problems, consider postponing non\u2011essential tasks and keep any prescribed inhalers handy."
     },
     "providers": {
       "sensitive_groups": "groq",
