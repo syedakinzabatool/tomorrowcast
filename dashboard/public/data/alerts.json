@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-30T02:01:51.695636",
+    "target_timestamp": "2026-12-31T02:01:51.695636",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104, which is \u201cunhealthy for sensitive groups.\u201d Stay indoors, keep windows and doors closed, and run air\u2011conditioners or fans on recirculate mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart\u2011medication, and any pregnancy\u2011related health supplies handy, and monitor symptoms closely\u2014seek medical attention promptly if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The air quality today is forecast at AQI\u202f\u2248\u202f104, reaching the \u201cunhealthy for sensitive groups\u201d level. All outdoor workers should wear N\u201195 or equivalent respirators, limit continuous exposure to no more than 30\u202fminutes at a time, and take frequent breaks in well\u2011ventilated indoor or shaded areas. Keep hydrated, monitor for breathing discomfort, and if symptoms appear, seek medical attention promptly."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-29T21:20:49.548362",
     "target_timestamp": "2026-12-30T21:20:49.548362",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is forecast to reach an AQI of\u202f\u2248\u202f104, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011air mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any prescribed treatments handy, monitor symptoms closely, and seek medical help if breathing difficulties worsen.",
       "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of about 104 tomorrow, entering the \u201cUnhealthy for Sensitive Groups\u201d range. Workers with asthma, respiratory issues, or heart conditions should wear N\u201195 or higher\u2011efficiency masks and limit continuous outdoor exposure to 30\u2011minute intervals, taking frequent breaks in well\u2011ventilated indoor or shaded areas. All personnel should stay well\u2011hydrated, keep an eye on any breathing discomfort, and, if possible, shift the most strenuous tasks to early morning when pollutant levels are lower."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-25T14:09:23.747708",
-    "target_timestamp": "2026-12-26T14:09:23.747708",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: The forecasted AQI for Lahore tomorrow is 104, reaching the \u201cunhealthy for sensitive groups\u201d level. People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors as much as possible, keep windows and doors closed, and use air\u2011conditioners or air\u2011purifiers on clean\u2011air settings; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers and any prescribed heart or breathing medication nearby, and monitor symptoms closely, seeking medical help if they worsen.",
-      "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104 today, entering the \u201cunhealthy for sensitive groups\u201d range. Workers should wear N\u201195 or equivalent respirators, limit strenuous outdoor tasks during peak traffic hours, and take frequent breaks in shaded or indoor areas to reduce inhalation of pollutants. Keep hydrated, monitor any breathing discomfort, and if symptoms appear, seek medical advice promptly."
     },
     "providers": {
       "sensitive_groups": "groq",
