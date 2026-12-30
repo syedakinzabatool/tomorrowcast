@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-30T09:30:26.592952",
-  "target_timestamp": "2026-12-31T09:30:26.592952",
+  "generated_at": "2026-12-30T10:50:43.406133",
+  "target_timestamp": "2026-12-31T10:50:43.406133",
   "stale": true,
-  "staleness_hours": 192.49914784111112,
-  "run_id": "7e9d0269-bbc1-40b5-ada9-6f7d75e6072a",
+  "staleness_hours": 193.83520868,
+  "run_id": "bfe10577-df5a-46c8-972b-1a00d4cfe3a4",
   "metrics": {
     "aqi": {
       "value": 103.78716145768621,

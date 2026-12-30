@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-30T10:50:43.406133",
+    "target_timestamp": "2026-12-31T10:50:43.406133",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104, classified as \u201cUnhealthy for Sensitive Groups.\u201d Stay indoors, keep windows and doors closed, and run air\u2011conditioners or fans on recirculate mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers, heart medication, and any needed prenatal or elderly supplies handy, and monitor local AQI updates regularly.",
+      "outdoor_workers": "Air quality today is expected to reach an AQI of about 104, which is unhealthy for sensitive groups such as those with asthma, heart disease, or children. All outdoor workers should wear N\u201195 or equivalent respirators, take frequent short breaks in shaded or indoor areas, and limit strenuous activity during peak traffic hours when pollution is highest. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-30T09:30:26.592952",
     "target_timestamp": "2026-12-31T09:30:26.592952",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is forecast to reach an AQI of\u202f\u2248\u202f104, classified as \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans on recirculation with clean filters; if you must go outside, wear a properly fitted N95 mask and limit exertion. Keep rescue inhalers and any prescribed heart\u2011medication handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
       "outdoor_workers": "Air quality in Lahore is expected to reach an AQI of about 104 today, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent respirators, limit strenuous activity during peak pollution hours (mid\u2011morning to late afternoon), and take frequent breaks in shaded or indoor areas with cleaner air. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-26T00:13:07.301601",
-    "target_timestamp": "2026-12-27T00:13:07.301601",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of\u202f\u2248\u202f104, which is \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors shut, run air\u2011conditioners or fans with clean filters, and wear a certified N95 mask if they must go outside. Keep rescue inhalers and any prescribed heart\u2011or\u2011lung medications nearby, monitor symptoms closely, and seek medical help promptly if breathing becomes difficult.",
-      "outdoor_workers": "Air quality today is expected to reach an AQI of around 104, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent particulate\u2011filtering masks, limit strenuous activity during peak dust periods, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
     },
     "providers": {
       "sensitive_groups": "groq",

@@ -1,5 +1,38 @@
 [
   {
+    "generated_at": "2026-12-30T10:50:43.406133",
+    "agent": "weather_report",
+    "audience": null,
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 794.2888736724854,
+    "metric": null,
+    "threshold": null,
+    "run_id": "bfe10577-df5a-46c8-972b-1a00d4cfe3a4"
+  },
+  {
+    "generated_at": "2026-12-30T10:50:43.406133",
+    "agent": "alert",
+    "audience": "outdoor_workers",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 505.6650638580322,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "bfe10577-df5a-46c8-972b-1a00d4cfe3a4"
+  },
+  {
+    "generated_at": "2026-12-30T10:50:43.406133",
+    "agent": "alert",
+    "audience": "sensitive_groups",
+    "provider": "groq",
+    "status": "success",
+    "latency_ms": 375.38695335388184,
+    "metric": "aqi",
+    "threshold": "unhealthy_sensitive",
+    "run_id": "bfe10577-df5a-46c8-972b-1a00d4cfe3a4"
+  },
+  {
     "generated_at": "2026-12-30T09:30:26.592952",
     "agent": "weather_report",
     "audience": null,
@@ -515,38 +548,5 @@
     "metric": "aqi",
     "threshold": "unhealthy_sensitive",
     "run_id": "594e2e56-0f06-439a-80d6-1449802df695"
-  },
-  {
-    "generated_at": "2026-12-26T18:59:59.941038",
-    "agent": "alert",
-    "audience": "sensitive_groups",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 696.0430145263672,
-    "metric": "aqi",
-    "threshold": "unhealthy_sensitive",
-    "run_id": "594e2e56-0f06-439a-80d6-1449802df695"
-  },
-  {
-    "generated_at": "2026-12-26T13:23:12.143198",
-    "agent": "weather_report",
-    "audience": null,
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 899.4815349578857,
-    "metric": null,
-    "threshold": null,
-    "run_id": "4950075f-ea9c-40c9-82a1-26a5c01f6fb7"
-  },
-  {
-    "generated_at": "2026-12-26T13:23:12.143198",
-    "agent": "alert",
-    "audience": "outdoor_workers",
-    "provider": "groq",
-    "status": "success",
-    "latency_ms": 555.7827949523926,
-    "metric": "aqi",
-    "threshold": "unhealthy_sensitive",
-    "run_id": "4950075f-ea9c-40c9-82a1-26a5c01f6fb7"
   }
 ]
