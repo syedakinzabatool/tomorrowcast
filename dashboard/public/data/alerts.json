@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-30T09:30:26.592952",
+    "target_timestamp": "2026-12-31T09:30:26.592952",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011air mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers and any prescribed heart or respiratory medication handy, monitor symptoms closely, and seek medical attention if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The forecasted AQI for today is around 104, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory issues. All outdoor workers should wear properly fitted N95 or higher\u2011grade masks, limit strenuous activity, and take frequent breaks in well\u2011ventilated indoor areas or shaded shelters. Keep hydrated, monitor for any breathing difficulty or chest discomfort, and seek medical attention promptly if symptoms develop."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-30T02:01:51.695636",
     "target_timestamp": "2026-12-31T02:01:51.695636",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of\u202f\u2248\u202f104, which is \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors shut, run air\u2011conditioners or fans with clean filters, and wear a certified N95 mask if they must go outside. Keep rescue inhalers and any prescribed heart\u2011or\u2011lung medications nearby, monitor symptoms closely, and seek medical help promptly if breathing becomes difficult.",
       "outdoor_workers": "Air quality today is expected to reach an AQI of around 104, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or equivalent particulate\u2011filtering masks, limit strenuous activity during peak dust periods, and take frequent breaks in shaded or indoor areas to reduce inhalation exposure. Keep hydrated, monitor any breathing discomfort, and if symptoms develop, seek medical attention promptly."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-25T19:59:38.988697",
-    "target_timestamp": "2026-12-26T19:59:38.988697",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is forecast to reach an AQI of\u202f\u2248\u202f104, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011air mode; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any prescribed treatments handy, monitor symptoms closely, and seek medical help if breathing difficulties worsen.",
-      "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of about 104 tomorrow, entering the \u201cUnhealthy for Sensitive Groups\u201d range. Workers with asthma, respiratory issues, or heart conditions should wear N\u201195 or higher\u2011efficiency masks and limit continuous outdoor exposure to 30\u2011minute intervals, taking frequent breaks in well\u2011ventilated indoor or shaded areas. All personnel should stay well\u2011hydrated, keep an eye on any breathing discomfort, and, if possible, shift the most strenuous tasks to early morning when pollutant levels are lower."
     },
     "providers": {
       "sensitive_groups": "groq",
