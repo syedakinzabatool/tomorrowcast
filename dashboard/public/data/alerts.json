@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2026-12-31T06:41:43.950016",
+    "target_timestamp": "2027-01-01T06:41:43.950016",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of\u202f\u2248\u202f104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air\u2011purifiers on a clean\u2011filter setting; if you must go outside, wear a properly fitted N95 mask and limit physical exertion. Keep rescue inhalers, heart medication, and any prescribed inhaled steroids nearby, monitor symptoms closely, and seek medical help promptly if breathing becomes difficult.",
+      "outdoor_workers": "Alert: The forecasted AQI for today is 104, reaching the \u201cunhealthy for sensitive groups\u201d level. All outdoor workers\u2014construction crews, delivery staff, farm laborers, and traffic police\u2014should wear N95 or equivalent particulate\u2011filter masks, limit heavy\u2011breathing tasks, and take frequent short breaks in well\u2011ventilated indoor areas. Keep hydrated, watch for coughing, throat irritation or shortness of breath, and seek medical help if symptoms worsen."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2026-12-30T23:45:18.782579",
     "target_timestamp": "2026-12-31T23:45:18.782579",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "The forecast AQI for tomorrow in Lahore is expected to reach 104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant women, and the elderly should stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans with clean filters; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any prescribed treatments handy, monitor symptoms closely, and seek medical attention promptly if breathing becomes difficult.",
       "outdoor_workers": "Alert: The air quality today is forecast at AQI\u202f\u2248\u202f104, reaching the \u201cunhealthy for sensitive groups\u201d level. All outdoor workers should wear properly fitted N95 or higher\u2011grade respirators, limit continuous exposure to more than 30\u202fminutes at a time, and take frequent breaks in well\u2011ventilated or indoor areas. Keep hydrated, avoid heavy physical exertion if you have asthma, COPD, or other breathing problems, and consider postponing non\u2011essential tasks until the air improves."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-26T13:23:12.143198",
-    "target_timestamp": "2026-12-27T13:23:12.143198",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is expected to reach an AQI of 104, entering the \u201cUnhealthy for Sensitive Groups\u201d range. People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors closed, and run air\u2011cleaners or fans with filters on low speed. Keep rescue inhalers and any prescribed heart\u2011medication handy, avoid outdoor exercise, and monitor symptoms closely; seek medical help if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The air quality today is expected to reach an AQI of about 104, which is unhealthy for sensitive groups. Workers should wear N95 or equivalent respirators, limit strenuous outdoor tasks, and take frequent breaks in shaded or indoor areas with clean air. Stay well\u2011hydrated, keep an eye on any breathing discomfort, and if possible, postpone non\u2011essential outdoor work until the air improves."
     },
     "providers": {
       "sensitive_groups": "groq",
