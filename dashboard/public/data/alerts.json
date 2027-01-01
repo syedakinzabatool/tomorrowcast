@@ -1,5 +1,23 @@
 [
   {
+    "generated_at": "2027-01-01T11:20:58.402784",
+    "target_timestamp": "2027-01-02T11:20:58.402784",
+    "triggered": [
+      [
+        "aqi",
+        "unhealthy_sensitive"
+      ]
+    ],
+    "alerts": {
+      "sensitive_groups": "Air quality in Lahore is expected to reach an AQI of 118 (unhealthy for sensitive groups). Stay indoors as much as possible, keep windows and doors closed, and run air\u2011conditioners or fans with clean filters; if you must go outside, wear a properly fitted N95 mask and avoid strenuous activity. Keep rescue inhalers, heart medication, and any pregnancy\u2011related health supplies handy, and monitor symptoms closely\u2014seek medical attention promptly if breathing becomes difficult.",
+      "outdoor_workers": "Alert: Today\u2019s air quality in Lahore is expected to reach an AQI of 118, which is unhealthy for sensitive groups such as those with asthma, heart disease, or respiratory irritation. All outdoor workers should wear N\u201195 or higher\u2011rated masks, limit strenuous activity during peak pollution hours (mid\u2011morning to late afternoon), and stay hydrated with plenty of water. If you feel any breathing difficulty, seek a shaded, indoor area immediately and consult a medical professional."
+    },
+    "providers": {
+      "sensitive_groups": "groq",
+      "outdoor_workers": "groq"
+    }
+  },
+  {
     "generated_at": "2027-01-01T11:11:01.878714",
     "target_timestamp": "2027-01-02T11:11:01.878714",
     "triggered": [
@@ -335,24 +353,6 @@
     "alerts": {
       "sensitive_groups": "The forecast AQI for Lahore is expected to reach 104, which is \u201cunhealthy for sensitive groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and the elderly should stay indoors, keep windows and doors closed, and run air\u2011conditioners or air purifiers on clean\u2011filter mode; if you must go outside, wear a properly fitted N95 mask and limit physical activity. Keep rescue inhalers or prescribed medications handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
       "outdoor_workers": "Alert: The air quality in Lahore is expected to reach an AQI of about 104 tomorrow, entering the \u201cunhealthy for sensitive groups\u201d range. Workers with asthma, respiratory conditions, the elderly, or pregnant women should wear N\u201195 or equivalent masks, limit strenuous outdoor tasks during peak pollution hours (mid\u2011day to early afternoon), and take frequent breaks in shaded or indoor areas. All personnel should stay well\u2011hydrated, keep a bottle of water handy, and watch for symptoms such as coughing, throat irritation, or shortness of breath; seek medical help if these appear."
-    },
-    "providers": {
-      "sensitive_groups": "groq",
-      "outdoor_workers": "groq"
-    }
-  },
-  {
-    "generated_at": "2026-12-27T22:28:33.969677",
-    "target_timestamp": "2026-12-28T22:28:33.969677",
-    "triggered": [
-      [
-        "aqi",
-        "unhealthy_sensitive"
-      ]
-    ],
-    "alerts": {
-      "sensitive_groups": "Alert: Tomorrow\u2019s air quality in Lahore is forecast to reach an AQI of\u202f104, classified as \u201cUnhealthy for Sensitive Groups.\u201d People with asthma, heart or respiratory conditions, children, pregnant individuals, and seniors should stay indoors as much as possible, keep windows and doors shut, and run air\u2011conditioners or air purifiers on clean\u2011filter mode; avoid outdoor exercise or travel near traffic. Keep rescue inhalers or prescribed medications handy, monitor symptoms closely, and seek medical help if breathing becomes difficult.",
-      "outdoor_workers": "Alert: The forecasted AQI for today is about 104, which is unhealthy for people with respiratory sensitivities. All outdoor workers should wear properly fitted N95 (or higher) masks, limit heavy exertion, and take frequent short breaks in well\u2011ventilated indoor areas. Keep hydrated, avoid dusty tasks if possible, and monitor for coughing, shortness of breath or eye irritation \u2013 seek medical help if symptoms worsen."
     },
     "providers": {
       "sensitive_groups": "groq",
