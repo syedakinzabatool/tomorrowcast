@@ -1,29 +1,37 @@
 {
-  "generated_at": "2027-01-01T19:00:53.791729",
-  "target_timestamp": "2027-01-02T19:00:53.791729",
+  "generated_at": "2027-01-02T00:50:06.613049",
+  "target_timestamp": "2027-01-03T00:50:06.613049",
   "stale": true,
-  "staleness_hours": 17.00498781861111,
-  "run_id": "cf9025bb-fcf3-4138-9780-a76e1f5c5064",
+  "staleness_hours": 6.827676921666667,
+  "run_id": "d12bec1b-d2b5-47c9-8c4e-2ed212241718",
   "metrics": {
     "aqi": {
-      "value": 118.43898127291422,
+      "value": 124.86898229695947,
       "family": "deep",
       "model_version": 1,
       "recent": [
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 181.0
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 190.0
         }
       ]
     },
     "temperature": {
-      "value": 7.331874881346506,
+      "value": 11.255469867679114,
       "family": "statistical",
       "model_version": 1,
       "recent": [
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 6.5
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 11.0
         }
       ]
     },
@@ -35,43 +43,59 @@
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 0.0
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 0.0
         }
       ],
-      "rain_probability_pct": 0
+      "rain_probability_pct": 2
     },
     "humidity": {
-      "value": 82.66885787132861,
+      "value": 77.19580052428952,
       "family": "classical",
       "model_version": 1,
       "recent": [
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 86.0
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 78.0
         }
       ]
     },
     "uv_index": {
-      "value": null,
+      "value": 0.006271354237073495,
       "family": "statistical",
       "model_version": 1,
       "recent": [
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 0.0
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 0.0
         }
       ]
     },
     "wind": {
-      "value": 5.302606792242724,
+      "value": 4.920965838213533,
       "family": "deep",
       "model_version": 1,
       "recent": [
         {
           "t": "2027-01-01T02:00:00+00:00",
           "v": 3.4
+        },
+        {
+          "t": "2027-01-01T18:00:00+00:00",
+          "v": 3.5
         }
       ],
-      "direction_degrees": 329.47003576801734,
+      "direction_degrees": 315.19060782976925,
       "direction_family": "classical",
       "direction_model_version": 1
     }
