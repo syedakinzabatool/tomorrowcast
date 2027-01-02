@@ -1,9 +1,9 @@
 {
-  "generated_at": "2027-01-02T10:29:11.465393",
-  "target_timestamp": "2027-01-03T10:29:11.465393",
-  "stale": false,
-  "staleness_hours": 3.475791681388889,
-  "run_id": "7874682e-1282-4183-b71b-44856c3042bf",
+  "generated_at": "2027-01-02T15:28:44.354572",
+  "target_timestamp": "2027-01-03T15:28:44.354572",
+  "stale": true,
+  "staleness_hours": 8.469549914166667,
+  "run_id": "1d5d5306-eb19-41a3-8586-9b1dfafcc621",
   "metrics": {
     "aqi": {
       "value": 132.8368778447975,
@@ -29,7 +29,7 @@
       ]
     },
     "temperature": {
-      "value": 15.786950614908479,
+      "value": 15.786950614908474,
       "family": "statistical",
       "model_version": 1,
       "recent": [
@@ -99,7 +99,7 @@
       ]
     },
     "uv_index": {
-      "value": 3.1480609415145486,
+      "value": 3.1480609415145473,
       "family": "statistical",
       "model_version": 1,
       "recent": [
@@ -143,7 +143,7 @@
           "v": 0.9
         }
       ],
-      "direction_degrees": 15.383385390924643,
+      "direction_degrees": 15.383385390924639,
       "direction_family": "classical",
       "direction_model_version": 1
     }
